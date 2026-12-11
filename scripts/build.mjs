@@ -158,10 +158,23 @@ ${body}
 `
   }
 
+  // Four related tools per page. Both lists are walked starting just after the
+  // current tool and wrapping around, so the links spread across the whole
+  // directory: every tool is linked from at least one other tool page (the one
+  // before it in its category, or the one before it in the list), not only the
+  // first few of each category.
+  const after = (list, tool) => {
+    const i = list.indexOf(tool)
+    return [...list.slice(i + 1), ...list.slice(0, i)]
+  }
   const relatedTo = (tool) => {
-    const others = withPage.filter((t) => t !== tool)
-    const same = others.filter((t) => t.cat === tool.cat)
-    return [...same, ...others.filter((t) => t.cat !== tool.cat)].slice(0, 4)
+    const same = after(withPage.filter((t) => t.cat === tool.cat), tool).slice(0, 3)
+    const picked = [...same]
+    for (const t of after(withPage, tool)) {
+      if (picked.length >= 4) break
+      if (!picked.includes(t)) picked.push(t)
+    }
+    return picked
   }
 
   const toolPage = (tool, lang) => {
