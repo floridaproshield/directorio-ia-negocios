@@ -31,6 +31,23 @@ const clip = (text, max = 155) => {
 const toolPath = (lang, slug) => (lang === 'en' ? `/en/tools/${slug}` : `/herramientas/${slug}`)
 const homePath = (lang) => (lang === 'en' ? '/en' : '/')
 
+
+// Títulos y descripciones a mano para las fichas que ya salen en Google,
+// escritos con las búsquedas reales de Search Console (revisión 2026-12-12).
+const SEO = {
+  es: {
+    slack: ['Slack para empresas pequeñas: qué es, precios y plan gratis', 'Qué es Slack, cuánto cuesta en 2026 y cuándo basta el plan gratis para un equipo de 3 a 10 personas. Límites, precio de Pro y alternativas.'],
+    elevenlabs: ['ElevenLabs: precios, plan gratis y si puedes monetizar en YouTube', 'Qué es ElevenLabs, cuánto cuesta (gratis o desde $5/mes) y si puedes monetizar en YouTube con sus voces: licencia comercial y reglas de YouTube.'],
+    kit: ['Kit (antes ConvertKit): qué es, precios y para quién es', 'Kit, antes ConvertKit, es email marketing para creadores y negocios que venden por su lista. Qué incluye el plan gratis, precios y alternativas.'],
+    brevo: ['Brevo para empresas: precios, plan gratis y funciones', 'Brevo (antes Sendinblue): precios 2026, qué trae el plan gratis y para qué tipo de negocio sale más barato que Mailchimp. Funciones y límites.'],
+    mailchimp: ['Qué es Mailchimp: funcionalidades, precios y plan gratis', 'Qué es Mailchimp y para qué sirve: funcionalidades principales, precios 2026 y límites del plan gratis. Cuándo te conviene y cuándo no.'],
+    photoroom: ['Photoroom: qué es, precio y cómo hacer fotos de producto', 'Photoroom quita el fondo y deja tus fotos de producto como de estudio con el móvil. Precio ($13/mes), plan gratis y para qué tiendas compensa.'],
+  },
+  en: {
+    slack: ['Slack for small business: pricing, free plan and limits', 'What Slack costs in 2026, when the free plan is enough for a 3 to 10 person team, and what you get with Pro. Limits and alternatives.'],
+  },
+}
+
 const COPY = {
   es: {
     site: 'Directorio IA',
@@ -182,8 +199,9 @@ ${body}
   const toolPage = (tool, lang) => {
     const a = tool.article[lang]
     const path = toolPath(lang, tool.slug)
-    const title = COPY[lang].title(tool.name)
-    const description = clip(a.verdict)
+    const custom = SEO[lang][tool.slug]
+    const title = custom ? `${custom[0]} | ${COPY[lang].site}` : COPY[lang].title(tool.name)
+    const description = custom ? custom[1] : clip(a.verdict)
     const isMuse = tool.slug === 'muse'
     const foot = isMuse
       ? `<div class="art-foot"><div><div class="code-label mono">${esc(a.codeLabel)}</div><div class="art-code">QY02JG</div></div><a class="btn btn-primary" href="https://muse.ai/join" target="_blank" rel="noopener">${esc(a.visit)} Muse ${arrow}</a></div>`
