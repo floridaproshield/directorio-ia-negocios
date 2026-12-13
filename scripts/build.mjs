@@ -185,7 +185,7 @@ ${ld.map(json).join('\n')}
 <main>
 ${body}
 </main>
-<footer><div class="wrap mono"><span>${esc(u.foot1)}</span><span>${esc(u.foot2)}</span></div></footer>
+<footer><div class="wrap mono"><span>${esc(u.foot1)}</span><span>${esc(u.foot2)}</span>${lang === 'en' ? '<a href="https://estimateshield.sunrisewebs.com/free-estimate-template/">Free estimate template for contractors</a>' : '<a href="https://estimateshield.sunrisewebs.com/es/plantilla-estimado-gratis/">Plantilla de estimado gratis para contratistas</a>'}</div></footer>
 </body>
 </html>
 `

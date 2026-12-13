@@ -451,6 +451,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="wrap mono">
     <span id="foot-1">Directorio/IA — 2026</span>
     <span id="foot-2">Revisado cada mañana por un agente</span>
+    <a id="foot-3" href="https://estimateshield.sunrisewebs.com/es/plantilla-estimado-gratis/">Plantilla de estimado gratis para contratistas</a>
   </div>
 </footer>
 
@@ -6100,6 +6101,7 @@ function applyStatic(){
   $("#invite-note").innerHTML = u.inviteNote;
   $("#foot-1").textContent = u.foot1;
   $("#foot-2").textContent = u.foot2;
+  const f3 = $("#foot-3"); if(f3){ const t = lang==="en" ? ["Free estimate template for contractors", "https://estimateshield.sunrisewebs.com/free-estimate-template/"] : ["Plantilla de estimado gratis para contratistas", "https://estimateshield.sunrisewebs.com/es/plantilla-estimado-gratis/"]; f3.textContent = t[0]; f3.href = t[1]; }
   $("#lang-es").setAttribute("aria-pressed", lang==="es");
   $("#lang-en").setAttribute("aria-pressed", lang==="en");
 }
