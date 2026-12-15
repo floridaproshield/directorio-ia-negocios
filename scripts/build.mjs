@@ -8,6 +8,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { HUBS, HUB_COPY } from './hubs.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -94,8 +95,9 @@ function readData(html) {
       'globalThis.DATA={TOOLS,TOOLS_EN,CAT_EN,UI,ARTICLE_SLUGS,ARTICLES,' +
       // Home page groups and labels (absent in older copies of index.html).
       'GROUPS:typeof homeGroups==="function"?homeGroups():null,' +
+      'TRADES:typeof TRADES==="object"?TRADES:[],' +
       'FREE:typeof hasFreePlan==="function"?TOOLS.map(hasFreePlan):TOOLS.map(()=>false),' +
-      'HOME_UI:typeof HOME_UI==="object"?{es:{featured:HOME_UI.es.featured,freeTag:HOME_UI.es.freeTag},en:{featured:HOME_UI.en.featured,freeTag:HOME_UI.en.freeTag}}:null}',
+      'HOME_UI:typeof HOME_UI==="object"?{es:{featured:HOME_UI.es.featured,freeTag:HOME_UI.es.freeTag,guide:HOME_UI.es.guide,hubsTitle:HOME_UI.es.hubsTitle,hubsCats:HOME_UI.es.hubsCats,hubsTrades:HOME_UI.es.hubsTrades},en:{featured:HOME_UI.en.featured,freeTag:HOME_UI.en.freeTag,guide:HOME_UI.en.guide,hubsTitle:HOME_UI.en.hubsTitle,hubsCats:HOME_UI.en.hubsCats,hubsTrades:HOME_UI.en.hubsTrades}}:null}',
     box,
   )
   const data = JSON.parse(JSON.stringify(box.DATA))
@@ -105,6 +107,7 @@ function readData(html) {
 
 function build(html, data, lastmod) {
   const { TOOLS, TOOLS_EN, CAT_EN, UI, ARTICLE_SLUGS, ARTICLES, FREE } = data
+  const TRADES = data.TRADES || []
   const GROUPS = data.GROUPS || [...new Set(TOOLS.map((t) => t.cat))].map((c) => ({ id: c, es: c, en: CAT_EN[c] || c, cats: [c] }))
   const HOME_UI = data.HOME_UI || { es: { featured: 'Destacadas', freeTag: 'Plan gratis' }, en: { featured: 'Featured', freeTag: 'Free plan' } }
   const style = html.match(/<style>[\s\S]*?<\/style>/)[0].replace(/\.art-body h3/g, '.art-body h2')
@@ -147,13 +150,106 @@ function build(html, data, lastmod) {
       })
       .join('')}</div>`
   const groupId = (g) => `g-${g.id}`
+
+  // Category and business-type pages: a group or trade gets one when
+  // index.html gives it a "page" address and scripts/hubs.mjs has its text.
+  const hubOf = (kind, x) => (x.page ? HUBS.find((h) => h.kind === kind && h.id === x.id) : null)
+  const hubPath = (kind, x, lang) =>
+    `${kind === 'group' ? HUB_COPY[lang].groupBase : HUB_COPY[lang].tradeBase}/${x.page[lang]}`
+  const hubList = [
+    ...GROUPS.filter((g) => hubOf('group', g)).map((g) => ({ kind: 'group', x: g, hub: hubOf('group', g) })),
+    ...TRADES.filter((t) => hubOf('trade', t)).map((t) => ({ kind: 'trade', x: t, hub: hubOf('trade', t) })),
+  ]
+  const hubName = (x, lang) => x[lang]
+  const linkTools = (html, lang) =>
+    html.replace(/\[\[([^\]]+)\]\]/g, (_, name) => {
+      const tool = tools.find((t) => t.name === name)
+      if (!tool) throw new Error(`hubs.mjs names a tool that is not in TOOLS: ${name}`)
+      const label = lang === 'en' && name === 'Gemini en Google Workspace' ? 'Gemini in Google Workspace' : name === 'Quo (antes OpenPhone)' ? (lang === 'en' ? 'Quo (formerly OpenPhone)' : 'Quo') : name
+      return tool.slug ? `<a href="${toolPath(lang, tool.slug)}">${esc(label)}</a>` : esc(label)
+    })
+  const hubsNav = (lang, current) => {
+    const li = (h) =>
+      h === current ? '' : `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`
+    return `<div class="hubs-cols"><div><h3 class="mono">${esc(HUB_COPY[lang].more)}</h3><ul>${hubList.filter((h) => h.kind === 'group').map(li).join('')}</ul></div><div><h3 class="mono">${esc(HUB_COPY[lang].trades)}</h3><ul>${hubList.filter((h) => h.kind === 'trade').map(li).join('')}</ul></div></div>`
+  }
+  const homeHubs = (lang) =>
+    HOME_UI[lang].hubsTitle
+      ? `<h2 class="sec-title" id="hubs-title">${HOME_UI[lang].hubsTitle}</h2><div class="hubs-cols"><div><h3 class="mono">${esc(HOME_UI[lang].hubsCats)}</h3><ul>${hubList.filter((h) => h.kind === 'group').map((h) => `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`).join('')}</ul></div><div><h3 class="mono">${esc(HOME_UI[lang].hubsTrades)}</h3><ul>${hubList.filter((h) => h.kind === 'trade').map((h) => `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`).join('')}</ul></div></div>`
+      : ''
+  const hubPage = (h, lang) => {
+    const c = HUB_COPY[lang]
+    const path = hubPath(h.kind, h.x, lang)
+    const list =
+      h.kind === 'group'
+        ? tools.filter((t) => h.x.cats.includes(t.cat)).sort((a, b) => h.x.cats.indexOf(a.cat) - h.x.cats.indexOf(b.cat) || a.index - b.index)
+        : h.x.tools.map((name) => tools.find((t) => t.name === name)).filter(Boolean)
+    const free = list.filter((t) => FREE[t.index]).length
+    const rows =
+      h.kind === 'group' && h.x.cats.length > 1
+        ? h.x.cats
+            .map((cat) => {
+              const inCat = list.filter((t) => t.cat === cat)
+              return inCat.length ? `<section class="grp"><div class="grp-head"><h3 class="grp-title">${esc(lang === 'en' ? CAT_EN[cat] || cat : cat)} <span class="mono">${inCat.length}</span></h3></div><div class="grp-list">${inCat.map((t) => entry(t, lang)).join('')}</div></section>`
+              : ''
+            })
+            .join('')
+        : `<div class="grp-list">${list.map((t) => entry(t, lang)).join('')}</div>`
+    const body = `<article class="hub wrap">
+<a class="art-back" href="${homePath(lang)}">← ${esc(c.crumbHome)}</a>
+<p class="mono art-kick">${esc(h.kind === 'group' ? (lang === 'en' ? 'Category' : 'Categoría') : (lang === 'en' ? 'By type of business' : 'Por tipo de negocio'))} · ${list.length} ${lang === 'en' ? 'tools' : 'herramientas'}</p>
+<h1 class="art-title hub-title">${h.hub.h1[lang]}</h1>
+<div class="art-body hub-intro">${h.hub.intro[lang].map((p) => `<p>${linkTools(p, lang)}</p>`).join('')}<h2>${h.hub.choose[lang].h}</h2>${h.hub.choose[lang].ps.map((p) => `<p>${linkTools(p, lang)}</p>`).join('')}</div>
+<div class="hub-list-head"><h2>${esc(c.tools)}</h2><p class="mono">${esc(c.free(free, list.length))}</p></div>
+<div class="dir hub-list">${rows}</div>
+<nav class="hubs hub-more" aria-label="${esc(c.inDir)}">${hubsNav(lang, h)}</nav>
+</article>`
+    return page({
+      lang,
+      path,
+      esPath: hubPath(h.kind, h.x, 'es'),
+      enPath: hubPath(h.kind, h.x, 'en'),
+      title: h.hub.title[lang],
+      description: h.hub.description[lang],
+      ld: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: h.hub.title[lang],
+          description: h.hub.description[lang],
+          inLanguage: lang,
+          url: `${SITE}${path}`,
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: list.length,
+            itemListElement: list.map((t, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: t.name,
+              url: t.slug ? `${SITE}${toolPath(lang, t.slug)}` : t.url,
+            })),
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: c.crumbHome, item: `${SITE}${homePath(lang)}` },
+            { '@type': 'ListItem', position: 2, name: hubName(h.x, lang), item: `${SITE}${path}` },
+          ],
+        },
+      ],
+      body,
+    })
+  }
   const grouped = (lang) =>
     GROUPS.map((g) => {
       const list = tools
         .filter((t) => g.cats.includes(t.cat))
         .sort((a, b) => g.cats.indexOf(a.cat) - g.cats.indexOf(b.cat) || a.index - b.index)
       if (!list.length) return ''
-      return `<section class="grp" data-g="${esc(g.id)}" aria-labelledby="${groupId(g)}"><h2 class="grp-title" id="${groupId(g)}">${esc(g[lang])} <span class="mono">${list.length}</span></h2><div class="grp-list">${list.map((t) => entry(t, lang)).join('')}</div></section>`
+      const guide = hubOf('group', g) && HOME_UI[lang].guide ? `<a class="grp-more mono" href="${hubPath('group', g, lang)}">${esc(HOME_UI[lang].guide)}</a>` : ''
+      return `<section class="grp" data-g="${esc(g.id)}" aria-labelledby="${groupId(g)}"><div class="grp-head"><h2 class="grp-title" id="${groupId(g)}">${esc(g[lang])} <span class="mono">${list.length}</span></h2>${guide}</div><div class="grp-list">${list.map((t) => entry(t, lang)).join('')}</div></section>`
     }).join('')
 
   const alternates = (es, en) =>
@@ -197,6 +293,21 @@ ${style}
 .en-tabs{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:28px}
 .en-tabs a{text-decoration:none}
 .grp{scroll-margin-top:16px}
+.hub{padding-top:40px;padding-bottom:96px}
+.hub-title{font-size:clamp(2.6rem,7vw,5.6rem);line-height:.95;max-width:16ch}
+.hub-intro{margin-top:8px}
+.hub-intro h2{margin:48px 0 16px;font-weight:500;font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.025em;line-height:1.1}
+.hub-intro h2 em,.hub-title em{font-family:var(--f-serif);font-weight:400}
+.hub-intro a,.art-hubs a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.hub-intro a:hover,.art-hubs a:hover{color:var(--accent)}
+.hub-list-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px;margin-top:72px;padding-bottom:12px;border-bottom:1px solid var(--line-2)}
+.hub-list-head h2{margin:0;font-weight:500;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-.03em}
+.hub-list-head p{margin:0;color:var(--muted)}
+.hub-list .grp:first-child .grp-head{padding-top:24px}
+.hub-list .grp-title{font-size:clamp(1.2rem,2.4vw,1.5rem)}
+.hub-more{padding-top:72px}
+.art-hubs{margin:24px 0 0;color:var(--muted);line-height:2}
+.art-related .art-hubs a{display:inline;padding:0}
 </style>
 ${ld.map(json).join('\n')}
 </head>
@@ -254,6 +365,10 @@ ${body}
     const related = relatedTo(tool)
       .map((t) => `<li><a href="${toolPath(lang, t.slug)}">${esc(t.name)}</a></li>`)
       .join('')
+    const hubsFor = hubList.filter((h) => (h.kind === 'group' ? h.x.cats.includes(tool.cat) : h.x.tools.includes(tool.name)))
+    const inDir = hubsFor.length
+      ? `<p class="art-hubs mono">${esc(HUB_COPY[lang].inDir)}: ${hubsFor.map((h) => `<a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a>`).join(' · ')}</p>`
+      : ''
     return page({
       lang,
       path,
@@ -288,7 +403,7 @@ ${body}
 <p class="art-verdict"><span class="vlabel">${esc(a.vlabel)}</span>${esc(a.verdict)}</p>
 <div class="art-body">${a.sections.map((s) => `<h2>${s.h}</h2>${s.ps.map((p) => `<p>${p}</p>`).join('')}`).join('')}</div>
 ${foot}
-<nav class="art-related" aria-label="${COPY[lang].related}"><h2>${COPY[lang].related}</h2><ul>${related}</ul></nav>
+<nav class="art-related" aria-label="${COPY[lang].related}"><h2>${COPY[lang].related}</h2><ul>${related}</ul>${inDir}</nav>
 </article>`,
     })
   }
@@ -314,7 +429,7 @@ ${foot}
     title: 'AI tools for small businesses, reviewed daily | AI Tools Directory',
     description: `${TOOLS.length} AI tools for small businesses, by category, with clear pricing and an article on each one. Checked every day.`,
     ld: [itemList('en')],
-    body: `<section class="wrap"><div class="index-head"><h1>AI tools for <em>small businesses</em></h1><p>${UI.en.lede}</p><nav class="tabs en-tabs" aria-label="Type of tool">${GROUPS.map((g) => `<a class="tab" href="#${groupId(g)}">${esc(g.en)}<span class="mono">${tools.filter((t) => g.cats.includes(t.cat)).length}</span></a>`).join('')}</nav></div><div class="feat">${featured('en')}</div><div class="dir">${grouped('en')}</div></section>`,
+    body: `<section class="wrap"><div class="index-head"><h1>AI tools for <em>small businesses</em></h1><p>${UI.en.lede}</p><nav class="tabs en-tabs" aria-label="Type of tool">${GROUPS.map((g) => `<a class="tab" href="#${groupId(g)}">${esc(g.en)}<span class="mono">${tools.filter((t) => g.cats.includes(t.cat)).length}</span></a>`).join('')}</nav></div><div class="feat">${featured('en')}</div><div class="dir">${grouped('en')}</div></section><nav class="hubs wrap" aria-labelledby="hubs-title">${homeHubs('en')}</nav>`,
   })
 
   // The Spanish home keeps its interactive page; it gains the same content as
@@ -346,6 +461,7 @@ ${foot}
     .replace(/(es:\{title:)"[^"]*",meta:"[^"]*"/, (_, a) => `${a}${JSON.stringify(HOME_ES.title)},meta:${JSON.stringify(HOME_ES.description)}`)
   home = replaceOnce(home, '<div class="dir" id="dir"></div>', `<div class="dir" id="dir">${grouped('es')}</div>`)
   home = home.replace('<div class="feat" id="featured"></div>', `<div class="feat" id="featured">${featured('es')}</div>`)
+  home = home.replace('<nav class="hubs wrap" id="hubs" aria-labelledby="hubs-title"></nav>', `<nav class="hubs wrap" id="hubs" aria-labelledby="hubs-title">${homeHubs('es')}</nav>`)
   // The edition date in the top bar is typed by hand; use the last review date.
   const [y, m, d] = lastmod.split('-')
   home = home.replace(/(<span class="mono ed">)[^<]*(<\/span>)/, `$1Ed. ${d}·${m}·${y.slice(2)}$2`)
@@ -372,6 +488,10 @@ ${foot}
     ['index.html', home],
     ['en.html', englishHome],
   ])
+  for (const h of hubList) {
+    files.set(`${hubPath(h.kind, h.x, 'es').slice(1)}.html`, hubPage(h, 'es'))
+    files.set(`${hubPath(h.kind, h.x, 'en').slice(1)}.html`, hubPage(h, 'en'))
+  }
   for (const tool of withPage) {
     files.set(`herramientas/${tool.slug}.html`, toolPage(tool, 'es'))
     files.set(`en/tools/${tool.slug}.html`, toolPage(tool, 'en'))
@@ -379,7 +499,11 @@ ${foot}
 
   // Every page lists its Spanish and English versions (hreflang) and the date of
   // the last review, which the daily review writes into the source sitemap.
-  const pairs = [['/', '/en'], ...withPage.map((t) => [toolPath('es', t.slug), toolPath('en', t.slug)])]
+  const pairs = [
+    ['/', '/en'],
+    ...hubList.map((h) => [hubPath(h.kind, h.x, 'es'), hubPath(h.kind, h.x, 'en')]),
+    ...withPage.map((t) => [toolPath('es', t.slug), toolPath('en', t.slug)]),
+  ]
   const links = (es, en) =>
     [['es', es], ['en', en], ['x-default', es]]
       .map(([code, loc]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${loc}"/>`)

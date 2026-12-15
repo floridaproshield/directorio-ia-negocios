@@ -200,8 +200,20 @@ html[lang="en"] .hero h1 .ln:nth-child(2){padding-left:0}
 .dir.flat .grp,.dir.flat .grp-list{display:contents}
 .dir.flat .grp-title{display:none}
 .dir.flat{border-top:1px solid var(--line-2)}
-.grp-title{display:flex;align-items:baseline;gap:12px;margin:0;padding:40px 0 12px;border-bottom:1px solid var(--line-2);font-weight:500;font-size:clamp(1.35rem,3vw,1.9rem);letter-spacing:-.025em;line-height:1.1}
-.grp:first-child .grp-title{padding-top:8px}
+.grp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:40px 0 12px;border-bottom:1px solid var(--line-2)}
+.grp:first-child .grp-head{padding-top:8px}
+.grp-more{color:var(--fg-2);text-decoration:none}
+.grp-more:hover{color:var(--accent)}
+.dir.flat .grp-head{display:none}
+.hubs{padding-top:80px;padding-bottom:8px}
+.hubs-cols{display:grid;gap:32px;margin-top:28px}
+@media (min-width:768px){.hubs-cols{grid-template-columns:1fr 1fr;gap:48px}}
+.hubs h3{margin:0 0 8px;color:var(--muted);font-weight:500}
+.hubs ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hubs li{border-bottom:1px solid var(--line)}
+.hubs li a{display:block;padding:12px 0;text-decoration:none;font-size:1.05rem}
+.hubs li a:hover{color:var(--accent)}
+.grp-title{display:flex;align-items:baseline;gap:12px;margin:0;padding:0;font-weight:500;font-size:clamp(1.35rem,3vw,1.9rem);letter-spacing:-.025em;line-height:1.1}
 .grp-title .mono{color:var(--muted)}
 
 .e{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head link" "desc desc" "price price";gap:6px 16px;padding:16px 0 18px;border-bottom:1px solid var(--line);min-width:0}
@@ -290,8 +302,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .e-title-link:hover{color:var(--accent)}
 .e-art-hint{display:inline-block;color:var(--accent);text-decoration:none}
 .e-art-hint:hover{text-decoration:underline;text-underline-offset:4px}
-.article{padding:40px 0 96px}
-@media (min-width:900px){.article{padding:64px 0 140px}}
+.article{padding-top:40px;padding-bottom:96px}
+@media (min-width:900px){.article{padding-top:64px;padding-bottom:140px}}
 .art-back{display:inline-block;color:var(--fg-2);text-decoration:none;font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:56px}
 .art-back:hover{color:var(--accent)}
 .art-kick{color:var(--muted);margin:0 0 20px}
@@ -407,6 +419,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <span id="empty-text">Prueba con otra palabra o </span><button type="button" id="reset">quita los filtros</button>
     </div>
   </section>
+
+  <!-- ======================= GUÍAS POR CATEGORÍA Y NEGOCIO ======================= -->
+  <nav class="hubs wrap" id="hubs" aria-labelledby="hubs-title"></nav>
 
   <!-- ======================= ARTÍCULO (vista completa, p. ej. Muse) ======================= -->
   <section id="articulo" class="article wrap" hidden aria-labelledby="art-title">
@@ -616,32 +631,36 @@ const LAYOUT = [
    TRADES: herramientas pensadas para cada tipo de negocio (por su
    nombre exacto en TOOLS) y las palabras con que la gente lo busca.
    SYNONYMS: palabras que el buscador trata como equivalentes.
+   page: dirección de la página de cada grupo (/categorias/<es>,
+   /en/categories/<en>) y de cada negocio (/para/<es>, /en/for/<en>).
+   No la cambies: es una URL publicada. Un grupo o negocio nuevo sin
+   "page" no tiene página; su texto se escribe en scripts/hubs.mjs.
    Las 3 primeras herramientas de TOOLS salen como destacadas.
    ========================================================== */
 const GROUPS = [
-  {id:"asistentes", es:"Asistentes y escritura", en:"Assistants & writing", cats:["Asistentes","Investigación","Escritura"]},
-  {id:"organizar", es:"Organizar y automatizar", en:"Organize & automate", cats:["Automatización","Productividad","Reuniones","Formularios y encuestas","Gestión de equipos"]},
-  {id:"marketing", es:"Marketing y redes", en:"Marketing & social", cats:["Marketing","Diseño","Redes sociales","Email marketing","Boletines y newsletters","SEO","Analítica web"]},
-  {id:"clientes", es:"Clientes y ventas", en:"Customers & sales", cats:["Ventas y CRM","Atención al cliente","Mensajería","Teléfono y llamadas","Reservas y citas"]},
-  {id:"dinero", es:"Dinero y operaciones", en:"Money & operations", cats:["Contabilidad y finanzas","Pagos y punto de venta","Nóminas y RRHH","Servicios a domicilio"]},
-  {id:"web", es:"Web y tienda online", en:"Website & online store", cats:["Páginas web","Ventas online"]},
-  {id:"video", es:"Vídeo y audio", en:"Video & audio", cats:["Vídeo","Voz y audio","Audio","Podcast y grabación"]},
-  {id:"local", es:"IA local", en:"Local AI", cats:["IA local"]}
+  {id:"asistentes", page:{es:"asistentes-ia", en:"ai-assistants"}, es:"Asistentes y escritura", en:"Assistants & writing", cats:["Asistentes","Investigación","Escritura"]},
+  {id:"organizar", page:{es:"automatizacion-y-productividad", en:"automation-productivity"}, es:"Organizar y automatizar", en:"Organize & automate", cats:["Automatización","Productividad","Reuniones","Formularios y encuestas","Gestión de equipos"]},
+  {id:"marketing", page:{es:"marketing-y-redes-sociales", en:"marketing-social-media"}, es:"Marketing y redes", en:"Marketing & social", cats:["Marketing","Diseño","Redes sociales","Email marketing","Boletines y newsletters","SEO","Analítica web"]},
+  {id:"clientes", page:{es:"clientes-y-ventas", en:"customers-sales"}, es:"Clientes y ventas", en:"Customers & sales", cats:["Ventas y CRM","Atención al cliente","Mensajería","Teléfono y llamadas","Reservas y citas"]},
+  {id:"dinero", page:{es:"contabilidad-pagos-y-nominas", en:"accounting-payments-payroll"}, es:"Dinero y operaciones", en:"Money & operations", cats:["Contabilidad y finanzas","Pagos y punto de venta","Nóminas y RRHH","Servicios a domicilio"]},
+  {id:"web", page:{es:"paginas-web-y-tiendas-online", en:"websites-online-stores"}, es:"Web y tienda online", en:"Website & online store", cats:["Páginas web","Ventas online"]},
+  {id:"video", page:{es:"video-y-audio", en:"video-audio"}, es:"Vídeo y audio", en:"Video & audio", cats:["Vídeo","Voz y audio","Audio","Podcast y grabación"]},
+  {id:"local", page:{es:"ia-local", en:"local-ai"}, es:"IA local", en:"Local AI", cats:["IA local"]}
 ];
 const TRADES = [
-  {id:"oficios", es:"Oficios y servicios a domicilio", en:"Trades & home services",
+  {id:"oficios", page:{es:"contratistas", en:"contractors"}, es:"Oficios y servicios a domicilio", en:"Trades & home services",
    tools:["Jobber","Housecall Pro","Quo (antes OpenPhone)","Bland","Vapi","Square","Stripe","QuickBooks Online","Wave","Dext","PandaDoc","Connecteam","Calendly","Tally","Jotform","Zapier","Make","Durable","ChatGPT","Loom","Krisp","Wispr Flow"],
    words:["oficio","oficios","contratista","contratistas","plomero","fontanero","electricista","pintor","limpieza","jardinero","jardineria","reformas","remodelacion","construccion","techos","tejados","aire acondicionado","hvac","moho","handyman","contractor","plumber","electrician","painter","cleaning","landscaping","roofing","remodeling","trades"]},
-  {id:"restaurantes", es:"Restaurantes y cafeterías", en:"Restaurants & cafes",
+  {id:"restaurantes", page:{es:"restaurantes", en:"restaurants"}, es:"Restaurantes y cafeterías", en:"Restaurants & cafes",
    tools:["Square","Homebase","Connecteam","Canva · Magic Studio","Adobe Express","Photoroom","Metricool","Buffer","Manychat","Wix","Squarespace","Vapi","Bland","Mailchimp","Brevo","CapCut","ChatGPT"],
    words:["restaurante","restaurantes","cafeteria","cafe","bar","food truck","panaderia","pizzeria","comida","menu","restaurant","bakery","diner","catering"]},
-  {id:"tiendas", es:"Tiendas y venta online", en:"Shops & online stores",
+  {id:"tiendas", page:{es:"tiendas", en:"retail-stores"}, es:"Tiendas y venta online", en:"Shops & online stores",
    tools:["Shopify","Square","Stripe","Photoroom","Canva · Magic Studio","Adobe Express","Klaviyo","Mailchimp","MailerLite","Manychat","Intercom Fin","Tidio","Chatbase","Metricool","Buffer","CapCut","Wix","Squarespace","Airtable","Ideogram","Midjourney"],
    words:["tienda","tiendas","comercio","boutique","ecommerce","e-commerce","venta online","productos","inventario","store","shop","retail","online store"]},
-  {id:"salud", es:"Clínicas, salones y bienestar", en:"Clinics, salons & wellness",
+  {id:"salud", page:{es:"clinicas-y-salones", en:"clinics-and-salons"}, es:"Clínicas, salones y bienestar", en:"Clinics, salons & wellness",
    tools:["Fresha","Calendly","Cal.com","Square","Bland","Vapi","Quo (antes OpenPhone)","Tidio","Manychat","Homebase","Connecteam","Jotform","Canva · Magic Studio","Metricool","Wix","Squarespace","AnythingLLM"],
    words:["clinica","consultorio","dentista","dental","medico","peluqueria","barberia","salon","spa","estetica","unas","fisioterapia","veterinaria","bienestar","gimnasio","clinic","dentist","doctor","barber","nail","medspa","wellness","gym","vet"]},
-  {id:"oficinas", es:"Oficinas y servicios profesionales", en:"Offices & professional services",
+  {id:"oficinas", page:{es:"oficinas-y-servicios-profesionales", en:"professional-services"}, es:"Oficinas y servicios profesionales", en:"Offices & professional services",
    tools:["Microsoft 365 Copilot","Gemini en Google Workspace","Claude","NotebookLM","PandaDoc","HoneyBook","FreshBooks","Xero","QuickBooks Online","Dext","Gusto","Fireflies","Otter.ai","Fathom","tl;dv","Calendly","Gamma","DeepL","Grammarly","Superhuman","Shortwave","Slack","Asana","monday.com","ClickUp","Notion AI","HubSpot · Breeze / Agent Hub","Pipedrive","Attio","Zoho CRM","AnythingLLM","Ollama","LM Studio"],
    words:["oficina","despacho","abogado","abogados","asesoria","gestoria","contador","contable","agencia","inmobiliaria","seguros","consultor","consultoria","arquitecto","lawyer","attorney","accountant","cpa","agency","realtor","real estate","insurance","consultant","office"]}
 ];
@@ -673,8 +692,8 @@ const SYNONYMS = [
   ["tarea","tareas","proyecto","proyectos","equipo","task","tasks","project","projects","team"]
 ];
 const HOME_UI = {
-  es:{featured:"Destacadas", groupsLabel:"Tipo de herramienta", allGroups:"Todo", tradeLabel:"Para mi negocio", tradeAll:"Cualquier negocio", freeOnly:"Con plan gratis", freeTag:"Plan gratis", subAll:"Todas", resultsFor:"para", groupCount:n=>`${n} herramienta${n===1?"":"s"}`},
-  en:{featured:"Featured", groupsLabel:"Type of tool", allGroups:"All", tradeLabel:"For my business", tradeAll:"Any business", freeOnly:"Has a free plan", freeTag:"Free plan", subAll:"All", resultsFor:"for", groupCount:n=>`${n} tool${n===1?"":"s"}`}
+  es:{featured:"Destacadas", groupsLabel:"Tipo de herramienta", allGroups:"Todo", tradeLabel:"Para mi negocio", tradeAll:"Cualquier negocio", freeOnly:"Con plan gratis", freeTag:"Plan gratis", subAll:"Todas", resultsFor:"para", guide:"Ver la guía →", hubsTitle:"Guías <em>del directorio</em>", hubsCats:"Por categoría", hubsTrades:"Por tipo de negocio", groupCount:n=>`${n} herramienta${n===1?"":"s"}`},
+  en:{featured:"Featured", groupsLabel:"Type of tool", allGroups:"All", tradeLabel:"For my business", tradeAll:"Any business", freeOnly:"Has a free plan", freeTag:"Free plan", subAll:"All", resultsFor:"for", guide:"Read the guide →", hubsTitle:"Directory <em>guides</em>", hubsCats:"By category", hubsTrades:"By type of business", groupCount:n=>`${n} tool${n===1?"":"s"}`}
 };
 /* Plan gratis de verdad: algún tramo del precio en español dice "gratis"
    y no es una prueba, unos días o un crédito suelto. */
@@ -711,6 +730,7 @@ const FEATURED = 3;
 const G = homeGroups();
 const groupOf = {}; G.forEach(g=>g.cats.forEach(c=>groupOf[c]=g.id));
 const groupName = g => lang==="en" ? g.en : g.es;
+const hubPath = (kind, x) => x.page ? (kind==="group" ? (lang==="en" ? "/en/categories/" : "/categorias/") : (lang==="en" ? "/en/for/" : "/para/")) + (lang==="en" ? x.page.en : x.page.es) : "";
 const FREE = TOOLS.map(hasFreePlan);
 const toolLink = (t, inner, cls) => { const slug = ARTICLE_SLUGS[t.name]; return slug ? `<a class="${cls}" href="#articulo-${slug}">${inner}</a>` : inner; };
 const visitLink = t => `<a class="e-link" href="${esc(t.url)}" target="_blank" rel="noopener">${U().visit} ${arrow}<span class="sr"> ${esc(t.name)}</span></a>`;
@@ -730,13 +750,19 @@ function renderDir(){
   $("#featured").innerHTML = `<h2 class="feat-title mono">${esc(H().featured)}</h2><div class="feat-list">${TOOLS.slice(0,FEATURED).map(featuredCard).join("")}</div>`;
   $("#dir").innerHTML = G.map(g=>{
     const list = TOOLS.map((t,i)=>[t,i]).filter(([t])=>g.cats.includes(t.cat)).sort((a,b)=>g.cats.indexOf(a[0].cat)-g.cats.indexOf(b[0].cat) || a[1]-b[1]);
-    return `<section class="grp" data-g="${esc(g.id)}" aria-labelledby="g-${esc(g.id)}"><h2 class="grp-title" id="g-${esc(g.id)}">${esc(groupName(g))} <span class="mono">${list.length}</span></h2><div class="grp-list">${list.map(([t,i])=>row(t,i)).join("")}</div></section>`;
+    const guide = hubPath("group", g) ? `<a class="grp-more mono" href="${hubPath("group", g)}">${esc(H().guide)}</a>` : "";
+    return `<section class="grp" data-g="${esc(g.id)}" aria-labelledby="g-${esc(g.id)}"><div class="grp-head"><h2 class="grp-title" id="g-${esc(g.id)}">${esc(groupName(g))} <span class="mono">${list.length}</span></h2>${guide}</div><div class="grp-list">${list.map(([t,i])=>row(t,i)).join("")}</div></section>`;
   }).join("");
   items = [];
   document.querySelectorAll("#dir .e").forEach(el=>{ items[+el.dataset.i] = el; });
 }
 renderDir();
 $("#stat-total").textContent = TOOLS.length;
+function renderHubs(){
+  const li = (kind, x) => hubPath(kind, x) ? `<li><a href="${hubPath(kind, x)}">${esc(lang==="en" ? x.en : x.es)}</a></li>` : "";
+  $("#hubs").innerHTML = `<h2 class="sec-title" id="hubs-title">${H().hubsTitle}</h2><div class="hubs-cols"><div><h3 class="mono">${esc(H().hubsCats)}</h3><ul>${G.map(g=>li("group", g)).join("")}</ul></div><div><h3 class="mono">${esc(H().hubsTrades)}</h3><ul>${TRADES.map(t=>li("trade", t)).join("")}</ul></div></div>`;
+}
+renderHubs();
 
 /* ==========================================================
    FILTROS: grupo, subcategoría, tipo de negocio y plan gratis
@@ -6263,6 +6289,7 @@ function setLang(l){
   applyStatic();
   renderDir();
   renderFilters();
+  renderHubs();
   renderLog();
   renderArticle();
   apply();
