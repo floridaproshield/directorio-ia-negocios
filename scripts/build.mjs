@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { HUBS, HUB_COPY } from './hubs.mjs'
+import { COMPARISONS, COMPARE_COPY } from './compare.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -96,8 +97,9 @@ function readData(html) {
       // Home page groups and labels (absent in older copies of index.html).
       'GROUPS:typeof homeGroups==="function"?homeGroups():null,' +
       'TRADES:typeof TRADES==="object"?TRADES:[],' +
+      'COMPARE:typeof COMPARE==="object"?COMPARE:[],' +
       'FREE:typeof hasFreePlan==="function"?TOOLS.map(hasFreePlan):TOOLS.map(()=>false),' +
-      'HOME_UI:typeof HOME_UI==="object"?{es:{featured:HOME_UI.es.featured,freeTag:HOME_UI.es.freeTag,guide:HOME_UI.es.guide,hubsTitle:HOME_UI.es.hubsTitle,hubsCats:HOME_UI.es.hubsCats,hubsTrades:HOME_UI.es.hubsTrades},en:{featured:HOME_UI.en.featured,freeTag:HOME_UI.en.freeTag,guide:HOME_UI.en.guide,hubsTitle:HOME_UI.en.hubsTitle,hubsCats:HOME_UI.en.hubsCats,hubsTrades:HOME_UI.en.hubsTrades}}:null}',
+      'HOME_UI:typeof HOME_UI==="object"?{es:{featured:HOME_UI.es.featured,freeTag:HOME_UI.es.freeTag,guide:HOME_UI.es.guide,hubsTitle:HOME_UI.es.hubsTitle,hubsCats:HOME_UI.es.hubsCats,hubsTrades:HOME_UI.es.hubsTrades,hubsCompare:HOME_UI.es.hubsCompare},en:{featured:HOME_UI.en.featured,freeTag:HOME_UI.en.freeTag,guide:HOME_UI.en.guide,hubsTitle:HOME_UI.en.hubsTitle,hubsCats:HOME_UI.en.hubsCats,hubsTrades:HOME_UI.en.hubsTrades,hubsCompare:HOME_UI.en.hubsCompare}}:null}',
     box,
   )
   const data = JSON.parse(JSON.stringify(box.DATA))
@@ -108,6 +110,7 @@ function readData(html) {
 function build(html, data, lastmod) {
   const { TOOLS, TOOLS_EN, CAT_EN, UI, ARTICLE_SLUGS, ARTICLES, FREE } = data
   const TRADES = data.TRADES || []
+  const COMPARE = data.COMPARE || []
   const GROUPS = data.GROUPS || [...new Set(TOOLS.map((t) => t.cat))].map((c) => ({ id: c, es: c, en: CAT_EN[c] || c, cats: [c] }))
   const HOME_UI = data.HOME_UI || { es: { featured: 'Destacadas', freeTag: 'Plan gratis' }, en: { featured: 'Featured', freeTag: 'Free plan' } }
   const style = html.match(/<style>[\s\S]*?<\/style>/)[0].replace(/\.art-body h3/g, '.art-body h2')
@@ -168,15 +171,94 @@ function build(html, data, lastmod) {
       const label = lang === 'en' && name === 'Gemini en Google Workspace' ? 'Gemini in Google Workspace' : name === 'Quo (antes OpenPhone)' ? (lang === 'en' ? 'Quo (formerly OpenPhone)' : 'Quo') : name
       return tool.slug ? `<a href="${toolPath(lang, tool.slug)}">${esc(label)}</a>` : esc(label)
     })
+  // Comparison pages: one per entry in COMPARE (index.html) with its text in
+  // scripts/compare.mjs.
+  const cmpList = COMPARE.map((c) => {
+    const text = COMPARISONS[c.slug]
+    if (!text) throw new Error(`COMPARE lists ${c.slug} but scripts/compare.mjs has no text for it`)
+    const a = tools.find((t) => t.name === c.a)
+    const b = tools.find((t) => t.name === c.b)
+    if (!a || !b) throw new Error(`COMPARE ${c.slug} names a tool that is not in TOOLS`)
+    return { ...c, text, ta: a, tb: b }
+  })
+  const short = (name) => name.replace(/ Online$/, '').replace(/ \(antes OpenPhone\)$/, '')
+  const cmpName = (c) => `${short(c.a)} vs ${short(c.b)}`
+  const cmpPath = (c, lang) => `${COMPARE_COPY[lang].base}/${c.slug}`
+  const cmpCol = (lang, heading, skip) =>
+    cmpList.length && heading
+      ? `<div><h3 class="mono">${esc(heading)}</h3><ul>${cmpList.filter((c) => c !== skip).map((c) => `<li><a href="${cmpPath(c, lang)}">${esc(cmpName(c))}</a></li>`).join('')}</ul></div>`
+      : ''
   const hubsNav = (lang, current) => {
     const li = (h) =>
       h === current ? '' : `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`
-    return `<div class="hubs-cols"><div><h3 class="mono">${esc(HUB_COPY[lang].more)}</h3><ul>${hubList.filter((h) => h.kind === 'group').map(li).join('')}</ul></div><div><h3 class="mono">${esc(HUB_COPY[lang].trades)}</h3><ul>${hubList.filter((h) => h.kind === 'trade').map(li).join('')}</ul></div></div>`
+    return `<div class="hubs-cols"><div><h3 class="mono">${esc(HUB_COPY[lang].more)}</h3><ul>${hubList.filter((h) => h.kind === 'group').map(li).join('')}</ul></div><div><h3 class="mono">${esc(HUB_COPY[lang].trades)}</h3><ul>${hubList.filter((h) => h.kind === 'trade').map(li).join('')}</ul></div>${cmpCol(lang, COMPARE_COPY[lang].inDir)}</div>`
   }
   const homeHubs = (lang) =>
     HOME_UI[lang].hubsTitle
-      ? `<h2 class="sec-title" id="hubs-title">${HOME_UI[lang].hubsTitle}</h2><div class="hubs-cols"><div><h3 class="mono">${esc(HOME_UI[lang].hubsCats)}</h3><ul>${hubList.filter((h) => h.kind === 'group').map((h) => `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`).join('')}</ul></div><div><h3 class="mono">${esc(HOME_UI[lang].hubsTrades)}</h3><ul>${hubList.filter((h) => h.kind === 'trade').map((h) => `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`).join('')}</ul></div></div>`
+      ? `<h2 class="sec-title" id="hubs-title">${HOME_UI[lang].hubsTitle}</h2><div class="hubs-cols"><div><h3 class="mono">${esc(HOME_UI[lang].hubsCats)}</h3><ul>${hubList.filter((h) => h.kind === 'group').map((h) => `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`).join('')}</ul></div><div><h3 class="mono">${esc(HOME_UI[lang].hubsTrades)}</h3><ul>${hubList.filter((h) => h.kind === 'trade').map((h) => `<li><a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a></li>`).join('')}</ul></div>${cmpCol(lang, HOME_UI[lang].hubsCompare)}</div>`
       : ''
+  const cmpPage = (c, lang) => {
+    const k = COMPARE_COPY[lang]
+    const T = c.text
+    const path = cmpPath(c, lang)
+    const pair = [c.ta, c.tb]
+    const head = pair.map((t) => `<th scope="col">${nameLink(t, lang, esc(short(t.name)))}</th>`).join('')
+    const row = (label, cells) => `<tr><th scope="row" class="mono">${esc(label)}</th>${cells.map((x) => `<td>${x}</td>`).join('')}</tr>`
+    const rows = [
+      row(k.price, pair.map((t) => `<span class="cmp-price">${esc(t.text[lang].price)}</span>`)),
+      row(k.free, pair.map((t) => (FREE[t.index] ? `<span class="free">${k.yes}</span>` : k.no))),
+      ...T.rows.map((r) => row(r.k[lang], [esc(r.a[lang]), esc(r.b[lang])])),
+    ].join('')
+    const hub = hubList.find((h) => h.kind === 'group' && h.x.cats.includes(c.ta.cat))
+    const pick = (t, text) =>
+      `<div><h2>${esc(k.pick(short(t.name)))}</h2><p>${linkTools(text[lang], lang)}</p>${t.slug ? `<p><a class="cmp-full mono" href="${toolPath(lang, t.slug)}">${esc(k.readFull(short(t.name)))}</a></p>` : ''}</div>`
+    const body = `<article class="hub cmp wrap">
+<a class="art-back" href="${hub ? hubPath(hub.kind, hub.x, lang) : homePath(lang)}">← ${esc(hub ? hubName(hub.x, lang) : HUB_COPY[lang].crumbHome)}</a>
+<p class="mono art-kick">${esc(k.kick)}</p>
+<h1 class="art-title hub-title">${esc(short(c.a))} <em>vs</em> ${esc(short(c.b))}</h1>
+<div class="art-body hub-intro"><h2>${esc(k.short)}</h2><p>${linkTools(T.answer[lang], lang)}</p></div>
+<div class="hub-list-head"><h2>${esc(k.table)}</h2><p class="mono">${esc(k.priceNote)}</p></div>
+<div class="cmp-scroll"><table class="cmp-table"><thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+<div class="art-body hub-intro cmp-picks">${pick(c.ta, T.pickA)}${pick(c.tb, T.pickB)}</div>
+<div class="hub-list-head"><h2>${esc(k.both)}</h2></div>
+<div class="dir hub-list"><div class="grp-list">${pair.map((t) => entry(t, lang)).join('')}</div></div>
+<nav class="hubs hub-more" aria-label="${esc(k.more)}"><div class="hubs-cols">${cmpCol(lang, k.more, c)}${hub ? `<div><h3 class="mono">${esc(HUB_COPY[lang].inDir)}</h3><ul><li><a href="${hubPath(hub.kind, hub.x, lang)}">${esc(hubName(hub.x, lang))}</a></li></ul></div>` : ''}</div></nav>
+</article>`
+    return page({
+      lang,
+      path,
+      esPath: cmpPath(c, 'es'),
+      enPath: cmpPath(c, 'en'),
+      title: T.title[lang],
+      description: T.description[lang],
+      ld: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: T.title[lang],
+          description: T.description[lang],
+          inLanguage: lang,
+          url: `${SITE}${path}`,
+          about: pair.map((t) => ({
+            '@type': 'SoftwareApplication',
+            name: t.name,
+            applicationCategory: 'BusinessApplication',
+            url: t.slug ? `${SITE}${toolPath(lang, t.slug)}` : t.url,
+          })),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: HUB_COPY[lang].crumbHome, item: `${SITE}${homePath(lang)}` },
+            ...(hub ? [{ '@type': 'ListItem', position: 2, name: hubName(hub.x, lang), item: `${SITE}${hubPath(hub.kind, hub.x, lang)}` }] : []),
+            { '@type': 'ListItem', position: hub ? 3 : 2, name: cmpName(c), item: `${SITE}${path}` },
+          ],
+        },
+      ],
+      body,
+    })
+  }
   const hubPage = (h, lang) => {
     const c = HUB_COPY[lang]
     const path = hubPath(h.kind, h.x, lang)
@@ -307,6 +389,29 @@ ${style}
 .hub-list .grp-title{font-size:clamp(1.2rem,2.4vw,1.5rem)}
 .hub-more{padding-top:72px}
 .art-hubs{margin:24px 0 0;color:var(--muted);line-height:2}
+.art-hubs + .art-hubs{margin-top:4px}
+.cmp-scroll{overflow-x:auto}
+.cmp-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:0;font-size:.98rem;line-height:1.5}
+.cmp-table th,.cmp-table td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;border-bottom:1px solid var(--line)}
+.cmp-table thead th{font-weight:500;font-size:clamp(1.15rem,2.4vw,1.5rem);letter-spacing:-.02em;padding-top:20px;border-bottom-color:var(--line-2)}
+.cmp-table thead a{color:var(--fg);text-decoration:none}
+.cmp-table thead a:hover{color:var(--accent)}
+.cmp-table tbody th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;width:20%}
+.cmp-table td{color:var(--fg-2);width:40%}
+.cmp-price{font-family:var(--f-mono);font-size:12.5px;color:var(--fg)}
+@media (max-width:640px){
+  .cmp-table thead td{display:none}
+  .cmp-table{table-layout:auto}
+  .cmp-table tr{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  .cmp-table tbody th{grid-column:1/-1;width:auto;padding:16px 0 0;border-bottom:0}
+  .cmp-table th,.cmp-table td{width:auto;padding-right:0}
+  .cmp-table td{padding-top:6px}
+}
+.cmp-picks{display:grid;gap:8px 48px;margin-top:24px}
+@media (min-width:900px){.cmp-picks{grid-template-columns:1fr 1fr;max-width:none}}
+.cmp-picks h2{margin-top:48px}
+.cmp-full{color:var(--fg-2);text-decoration:none}
+.cmp-full:hover{color:var(--accent)}
 .art-related .art-hubs a{display:inline;padding:0}
 </style>
 ${ld.map(json).join('\n')}
@@ -369,6 +474,10 @@ ${body}
     const inDir = hubsFor.length
       ? `<p class="art-hubs mono">${esc(HUB_COPY[lang].inDir)}: ${hubsFor.map((h) => `<a href="${hubPath(h.kind, h.x, lang)}">${esc(hubName(h.x, lang))}</a>`).join(' · ')}</p>`
       : ''
+    const cmpsFor = cmpList.filter((c) => c.ta === tool || c.tb === tool)
+    const inCmp = cmpsFor.length
+      ? `<p class="art-hubs mono">${esc(COMPARE_COPY[lang].inDir)}: ${cmpsFor.map((c) => `<a href="${cmpPath(c, lang)}">${esc(cmpName(c))}</a>`).join(' · ')}</p>`
+      : ''
     return page({
       lang,
       path,
@@ -403,7 +512,7 @@ ${body}
 <p class="art-verdict"><span class="vlabel">${esc(a.vlabel)}</span>${esc(a.verdict)}</p>
 <div class="art-body">${a.sections.map((s) => `<h2>${s.h}</h2>${s.ps.map((p) => `<p>${p}</p>`).join('')}`).join('')}</div>
 ${foot}
-<nav class="art-related" aria-label="${COPY[lang].related}"><h2>${COPY[lang].related}</h2><ul>${related}</ul>${inDir}</nav>
+<nav class="art-related" aria-label="${COPY[lang].related}"><h2>${COPY[lang].related}</h2><ul>${related}</ul>${inDir}${inCmp}</nav>
 </article>`,
     })
   }
@@ -492,6 +601,10 @@ ${foot}
     files.set(`${hubPath(h.kind, h.x, 'es').slice(1)}.html`, hubPage(h, 'es'))
     files.set(`${hubPath(h.kind, h.x, 'en').slice(1)}.html`, hubPage(h, 'en'))
   }
+  for (const c of cmpList) {
+    files.set(`${cmpPath(c, 'es').slice(1)}.html`, cmpPage(c, 'es'))
+    files.set(`${cmpPath(c, 'en').slice(1)}.html`, cmpPage(c, 'en'))
+  }
   for (const tool of withPage) {
     files.set(`herramientas/${tool.slug}.html`, toolPage(tool, 'es'))
     files.set(`en/tools/${tool.slug}.html`, toolPage(tool, 'en'))
@@ -502,6 +615,7 @@ ${foot}
   const pairs = [
     ['/', '/en'],
     ...hubList.map((h) => [hubPath(h.kind, h.x, 'es'), hubPath(h.kind, h.x, 'en')]),
+    ...cmpList.map((c) => [cmpPath(c, 'es'), cmpPath(c, 'en')]),
     ...withPage.map((t) => [toolPath('es', t.slug), toolPath('en', t.slug)]),
   ]
   const links = (es, en) =>

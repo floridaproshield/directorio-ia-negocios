@@ -207,7 +207,7 @@ html[lang="en"] .hero h1 .ln:nth-child(2){padding-left:0}
 .dir.flat .grp-head{display:none}
 .hubs{padding-top:80px;padding-bottom:8px}
 .hubs-cols{display:grid;gap:32px;margin-top:28px}
-@media (min-width:768px){.hubs-cols{grid-template-columns:1fr 1fr;gap:48px}}
+@media (min-width:768px){.hubs-cols{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:48px}}
 .hubs h3{margin:0 0 8px;color:var(--muted);font-weight:500}
 .hubs ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .hubs li{border-bottom:1px solid var(--line)}
@@ -664,6 +664,20 @@ const TRADES = [
    tools:["Microsoft 365 Copilot","Gemini en Google Workspace","Claude","NotebookLM","PandaDoc","HoneyBook","FreshBooks","Xero","QuickBooks Online","Dext","Gusto","Fireflies","Otter.ai","Fathom","tl;dv","Calendly","Gamma","DeepL","Grammarly","Superhuman","Shortwave","Slack","Asana","monday.com","ClickUp","Notion AI","HubSpot · Breeze / Agent Hub","Pipedrive","Attio","Zoho CRM","AnythingLLM","Ollama","LM Studio"],
    words:["oficina","despacho","abogado","abogados","asesoria","gestoria","contador","contable","agencia","inmobiliaria","seguros","consultor","consultoria","arquitecto","lawyer","attorney","accountant","cpa","agency","realtor","real estate","insurance","consultant","office"]}
 ];
+/* COMPARE: comparativas publicadas (/comparar/<slug>, /en/compare/<slug>).
+   a y b son nombres exactos en TOOLS. Son URLs publicadas: no cambies ni
+   borres un slug. Una comparativa nueva necesita su texto en
+   scripts/compare.mjs (el build falla si falta). */
+const COMPARE = [
+  {slug:"zapier-vs-make", a:"Zapier", b:"Make"},
+  {slug:"ollama-vs-lm-studio", a:"Ollama", b:"LM Studio"},
+  {slug:"tally-vs-typeform", a:"Tally", b:"Typeform"},
+  {slug:"mailchimp-vs-brevo", a:"Mailchimp", b:"Brevo"},
+  {slug:"jobber-vs-housecall-pro", a:"Jobber", b:"Housecall Pro"},
+  {slug:"quickbooks-vs-xero", a:"QuickBooks Online", b:"Xero"},
+  {slug:"chatgpt-vs-claude", a:"ChatGPT", b:"Claude"},
+  {slug:"calendly-vs-cal-com", a:"Calendly", b:"Cal.com"}
+];
 const SYNONYMS = [
   ["reseña","reseñas","opinion","opiniones","valoracion","review","reviews"],
   ["responder","respuesta","respuestas","contestar","reply","answer"],
@@ -692,8 +706,8 @@ const SYNONYMS = [
   ["tarea","tareas","proyecto","proyectos","equipo","task","tasks","project","projects","team"]
 ];
 const HOME_UI = {
-  es:{featured:"Destacadas", groupsLabel:"Tipo de herramienta", allGroups:"Todo", tradeLabel:"Para mi negocio", tradeAll:"Cualquier negocio", freeOnly:"Con plan gratis", freeTag:"Plan gratis", subAll:"Todas", resultsFor:"para", guide:"Ver la guía →", hubsTitle:"Guías <em>del directorio</em>", hubsCats:"Por categoría", hubsTrades:"Por tipo de negocio", groupCount:n=>`${n} herramienta${n===1?"":"s"}`},
-  en:{featured:"Featured", groupsLabel:"Type of tool", allGroups:"All", tradeLabel:"For my business", tradeAll:"Any business", freeOnly:"Has a free plan", freeTag:"Free plan", subAll:"All", resultsFor:"for", guide:"Read the guide →", hubsTitle:"Directory <em>guides</em>", hubsCats:"By category", hubsTrades:"By type of business", groupCount:n=>`${n} tool${n===1?"":"s"}`}
+  es:{featured:"Destacadas", groupsLabel:"Tipo de herramienta", allGroups:"Todo", tradeLabel:"Para mi negocio", tradeAll:"Cualquier negocio", freeOnly:"Con plan gratis", freeTag:"Plan gratis", subAll:"Todas", resultsFor:"para", guide:"Ver la guía →", hubsTitle:"Guías <em>del directorio</em>", hubsCats:"Por categoría", hubsTrades:"Por tipo de negocio", hubsCompare:"Comparativas", groupCount:n=>`${n} herramienta${n===1?"":"s"}`},
+  en:{featured:"Featured", groupsLabel:"Type of tool", allGroups:"All", tradeLabel:"For my business", tradeAll:"Any business", freeOnly:"Has a free plan", freeTag:"Free plan", subAll:"All", resultsFor:"for", guide:"Read the guide →", hubsTitle:"Directory <em>guides</em>", hubsCats:"By category", hubsTrades:"By type of business", hubsCompare:"Comparisons", groupCount:n=>`${n} tool${n===1?"":"s"}`}
 };
 /* Plan gratis de verdad: algún tramo del precio en español dice "gratis"
    y no es una prueba, unos días o un crédito suelto. */
@@ -760,7 +774,7 @@ renderDir();
 $("#stat-total").textContent = TOOLS.length;
 function renderHubs(){
   const li = (kind, x) => hubPath(kind, x) ? `<li><a href="${hubPath(kind, x)}">${esc(lang==="en" ? x.en : x.es)}</a></li>` : "";
-  $("#hubs").innerHTML = `<h2 class="sec-title" id="hubs-title">${H().hubsTitle}</h2><div class="hubs-cols"><div><h3 class="mono">${esc(H().hubsCats)}</h3><ul>${G.map(g=>li("group", g)).join("")}</ul></div><div><h3 class="mono">${esc(H().hubsTrades)}</h3><ul>${TRADES.map(t=>li("trade", t)).join("")}</ul></div></div>`;
+  $("#hubs").innerHTML = `<h2 class="sec-title" id="hubs-title">${H().hubsTitle}</h2><div class="hubs-cols"><div><h3 class="mono">${esc(H().hubsCats)}</h3><ul>${G.map(g=>li("group", g)).join("")}</ul></div><div><h3 class="mono">${esc(H().hubsTrades)}</h3><ul>${TRADES.map(t=>li("trade", t)).join("")}</ul></div><div><h3 class="mono">${esc(H().hubsCompare)}</h3><ul>${COMPARE.map(c=>`<li><a href="${lang==="en" ? "/en/compare/" : "/comparar/"}${c.slug}">${esc(c.a.replace(" Online",""))} vs ${esc(c.b)}</a></li>`).join("")}</ul></div></div>`;
 }
 renderHubs();
 
