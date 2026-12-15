@@ -119,114 +119,114 @@ html[lang="en"] .hero h1 .ln:nth-child(2){padding-left:0}
 .stats li{display:flex;flex-direction:column;gap:4px}
 .stats strong{font-family:var(--f-serif);font-weight:400;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;letter-spacing:-.02em}
 .stats span{color:var(--muted)}
+/* portada más corta: el buscador queda cerca de arriba */
+.hero{padding:36px 0 28px}
+@media (min-width:768px){.hero{padding:56px 0 40px}}
+.hero-kicker{margin-bottom:20px}
+.hero h1{font-size:clamp(2.7rem,9vw,6.6rem)}
+.hero h1 .ln:nth-child(2){padding-left:0}
+.hero-foot{margin-top:24px;gap:20px}
+@media (min-width:900px){.hero-foot{margin-top:36px}}
+.stats strong{font-size:clamp(1.7rem,3.4vw,2.5rem)}
 
 /* ==========================================================
-   BUSCADOR + FILTROS (sticky)
+   BUSCADOR + FILTROS (fijos arriba al bajar)
    ========================================================== */
-.finder{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.finder-in{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0}
-@media (min-width:900px){.finder-in{grid-template-columns:minmax(260px,340px) 1fr;align-items:center;gap:24px}}
+.finder{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.finder-in{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:10px;padding-bottom:10px}
+@media (min-width:900px){.finder-in{grid-template-columns:minmax(280px,1fr) auto;align-items:center;gap:24px;padding-top:12px;padding-bottom:6px}}
 .search{position:relative}
-.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .search input{
-  width:100%;height:44px;padding:0 44px 0 40px;border-radius:999px;
-  background:var(--bg-2);border:1px solid var(--line);color:var(--fg);
-  font:500 15px var(--f-sans);outline:none;transition:border-color .2s;
+  width:100%;height:44px;padding:0 40px 0 38px;border-radius:2px;
+  background:var(--bg-2);border:1px solid var(--line-2);color:var(--fg);
+  font:500 16px var(--f-sans);outline:none;transition:border-color .2s;
 }
 .search input::placeholder{color:var(--muted)}
 .search input:focus{border-color:var(--accent)}
-.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:2px 6px}
 @media (hover:none){.search kbd{display:none}}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100vw;margin:0 calc(var(--gut)*-1);padding:2px var(--gut);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--gut),#000 calc(100% - 40px),transparent)}
-.chips::-webkit-scrollbar{display:none}
-@media (min-width:900px){.chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0;-webkit-mask-image:none}}
-.chip{
-  flex:none;height:32px;padding:0 13px;border-radius:999px;cursor:pointer;
-  background:transparent;border:1px solid var(--line-2);color:var(--fg-2);
-  font:500 13px var(--f-sans);white-space:nowrap;transition:background .2s,color .2s,border-color .2s;
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.filters .check{grid-column:1/-1}
+@media (min-width:600px){.filters{grid-template-columns:1fr 1fr auto}.filters .check{grid-column:auto}}
+@media (min-width:900px){.filters{display:flex;gap:16px}.filters .sel-group{display:none}.filters .sel{width:210px}}
+.sel{position:relative;min-width:0}
+.sel select{
+  appearance:none;-webkit-appearance:none;width:100%;height:36px;padding:0 28px 0 10px;border-radius:2px;
+  background:var(--bg-2);border:1px solid var(--line-2);color:var(--fg);font:500 14px var(--f-sans);cursor:pointer;
+  text-overflow:ellipsis;
 }
-.chip:hover{border-color:var(--fg);color:var(--fg)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.chip sup{font:500 9px var(--f-mono);opacity:.6;margin-left:3px}
+.sel::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--fg-2);border-bottom:1.5px solid var(--fg-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel select:focus{border-color:var(--accent);outline:none}
+.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--fg-2);white-space:nowrap;min-height:32px}
+.check input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1px solid var(--line-2);border-radius:2px;background:var(--bg-2);display:grid;place-content:center;cursor:pointer}
+.check input:checked{background:var(--accent);border-color:var(--accent)}
+.check input:checked::after{content:"";width:9px;height:5px;border-left:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:translateY(-1px) rotate(-45deg)}
+.check:hover{color:var(--fg)}
+/* grupos: pestañas de texto en escritorio, desplegable en el móvil */
+.tabs{display:none}
+@media (min-width:900px){.tabs{display:flex;flex-wrap:wrap;gap:0 18px;padding:2px 0 8px}}
+.tab{appearance:none;background:none;border:0;border-bottom:1px solid transparent;padding:5px 0;cursor:pointer;color:var(--fg-2);font:500 13.5px var(--f-sans);white-space:nowrap;transition:color .2s,border-color .2s}
+.tab .mono{font-size:10px;margin-left:5px;color:var(--muted);letter-spacing:.04em}
+.tab:hover{color:var(--fg)}
+.tab[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab[aria-pressed="true"] .mono{color:var(--accent)}
 
 /* ==========================================================
-   DIRECTORIO — maquetación tipo revista
+   DESTACADAS — tres columnas separadas por líneas
    ========================================================== */
-.dir-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:64px 0 32px}
+.feat{padding:40px 0 8px}
+.feat-title{margin:0 0 18px;color:var(--muted);font-weight:500}
+.feat-list{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line-2)}
+@media (min-width:900px){.feat-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.f{display:flex;flex-direction:column;gap:12px;padding:24px 0 28px;border-bottom:1px solid var(--line);min-width:0}
+@media (min-width:900px){.f{padding:28px 28px 32px;border-bottom:0;border-left:1px solid var(--line)}.f:first-child{padding-left:0;border-left:0}.f:last-child{padding-right:0}}
+.f-top{color:var(--accent)}
+.f-name{margin:0;font-weight:500;letter-spacing:-.035em;line-height:1;font-size:clamp(2rem,4vw,2.9rem)}
+.f-desc{margin:0;color:var(--fg-2);line-height:1.6}
+.f .e-price{font-family:var(--f-mono);font-size:12px;color:var(--fg-2);line-height:1.55}
+.f-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:auto;padding-top:6px}
+
+/* ==========================================================
+   DIRECTORIO — filas compactas por grupo
+   ========================================================== */
+.dir-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px;padding:48px 0 16px}
 .sec-title{margin:0;font-weight:500;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-.03em;line-height:1}
 .sec-title em{font-family:var(--f-serif);font-weight:400}
 .count{color:var(--muted)}
+.subcats{display:flex;flex-wrap:wrap;gap:2px 20px;padding:0 0 12px}
 
-.dir{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.dir{display:flex;flex-direction:column}
+.dir.flat .grp,.dir.flat .grp-list{display:contents}
+.dir.flat .grp-title{display:none}
+.dir.flat{border-top:1px solid var(--line-2)}
+.grp-title{display:flex;align-items:baseline;gap:12px;margin:0;padding:40px 0 12px;border-bottom:1px solid var(--line-2);font-weight:500;font-size:clamp(1.35rem,3vw,1.9rem);letter-spacing:-.025em;line-height:1.1}
+.grp:first-child .grp-title{padding-top:8px}
+.grp-title .mono{color:var(--muted)}
 
-.e{position:relative;padding:44px 0 48px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:18px;min-width:0}
+.e{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head link" "desc desc" "price price";gap:6px 16px;padding:16px 0 18px;border-bottom:1px solid var(--line);min-width:0}
 .e[hidden]{display:none}
-.e-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted)}
-.e-idx{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em}
-.e-cat{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.e-name{margin:0;font-weight:500;letter-spacing:-.03em;line-height:1.02;font-size:clamp(1.9rem,5.2vw,2.5rem)}
-.e-desc{margin:0;color:var(--fg-2);max-width:52ch;line-height:1.65}
-.e-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-top:auto;padding-top:14px}
-.e-price{flex:1 1 220px;min-width:0;line-height:1.55}
-.e-link{flex:none}
-.e-price{font-family:var(--f-mono);font-size:12px;letter-spacing:.02em}
-.e-price .free{color:var(--accent)}
-.e-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;font-size:14px;padding:8px 0;position:relative}
-.e-link::after{content:"";position:absolute;left:0;right:22px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}
-.e-link:hover::after{transform:scaleX(1)}
-.e-link svg{transition:transform .35s var(--ease)}
-.e-link:hover svg{transform:translate(3px,-3px)}
+.e-head{grid-area:head;display:flex;flex-direction:column;gap:3px;min-width:0}
+.e-name{margin:0;font-weight:500;font-size:1.3rem;letter-spacing:-.02em;line-height:1.15}
+.e-cat{color:var(--muted);font-size:10.5px;letter-spacing:.06em}
+.e-desc{grid-area:desc;margin:0;color:var(--fg-2);font-size:.95rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.e-price{grid-area:price;font-family:var(--f-mono);font-size:12px;letter-spacing:.01em;color:var(--fg-2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.free{color:var(--accent)}
+.e-link{grid-area:link;align-self:start;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:500;font-size:14px;padding:4px 0;white-space:nowrap;color:var(--fg-2)}
+.e-link:hover{color:var(--accent)}
+.e-link svg{transition:transform .3s var(--ease)}
+.e-link:hover svg{transform:translate(2px,-2px)}
+@media (min-width:900px){
+  .e{grid-template-columns:minmax(170px,1fr) minmax(0,2.4fr) minmax(190px,1.1fr) 72px;grid-template-areas:"head desc price link";gap:0 28px;align-items:start;padding:18px 0}
+  .e-desc,.e-price{padding-top:3px}
+  .e-link{justify-self:end}
+  .e:hover .e-name{color:var(--accent)}
+}
 
-/* --- 1. DESTACADA (portada) — lista a ancho completo, la más grande --- */
-.v-feature{padding:52px 0 56px;gap:24px}
-@media (min-width:900px){.v-feature{padding:72px 0 80px}}
-.v-feature .badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);padding:5px 10px;border-radius:999px;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
-.v-feature .e-name{font-size:clamp(3.4rem,13vw,10rem);letter-spacing:-.06em;line-height:.88}
-.v-feature .e-name em{font-family:var(--f-serif);font-weight:400;font-style:italic;letter-spacing:-.03em}
-.v-feature .e-desc{font-size:clamp(1.05rem,1.8vw,1.3rem);line-height:1.5;color:var(--fg)}
-.v-feature .e-side{display:flex;flex-direction:column;gap:20px}
-.v-feature .e-meta{border-top:1px solid var(--line);padding-top:16px}
-.v-feature .e-link{background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:999px}
-.v-feature .e-link::after{display:none}
-
-/* --- 2. GRANDE — lista a ancho completo, número gigante como acento --- */
-.v-large{padding:48px 0 52px}
-@media (min-width:900px){.v-large{padding:56px 0 60px}}
-.v-large .big-n{font-family:var(--f-serif);font-size:clamp(4.2rem,11vw,7rem);line-height:.8;color:transparent;-webkit-text-stroke:1px var(--line-2);letter-spacing:-.04em;margin:4px 0 4px;will-change:transform}
-.v-large .e-name{font-size:clamp(2.15rem,6vw,3.6rem)}
-.v-large .e-desc{font-size:1.05rem}
-
-/* --- 3. FILA — lista a ancho completo --- */
-.v-row{padding:44px 0 48px;gap:16px}
-.v-row .e-name{font-size:clamp(1.95rem,5.4vw,2.6rem);letter-spacing:-.025em}
-.v-row .e-desc{font-size:1rem}
-.v-row .e-meta{padding-top:6px}
-@media (min-width:900px){.v-row:hover .e-name{color:var(--accent)}}
-
-/* --- 4. COMPACTA — ahora también lista a ancho completo --- */
-.v-compact{padding:44px 0 48px;gap:16px}
-.v-compact .e-name{font-size:clamp(1.95rem,5.4vw,2.6rem);letter-spacing:-.025em}
-.v-compact .e-desc{font-size:1rem}
-.v-compact .e-meta{padding-top:6px}
-
-/* --- 5. CITA — lista a ancho completo con frase en serif --- */
-.v-quote{padding:52px 0 56px;gap:22px}
-@media (min-width:900px){.v-quote{padding:72px 0 76px}}
-.v-quote blockquote{margin:0;font-family:var(--f-serif);font-size:clamp(1.85rem,5vw,3.6rem);line-height:1.05;letter-spacing:-.02em}
-.v-quote blockquote::before{content:"“";color:var(--accent)}
-.v-quote blockquote::after{content:"”";color:var(--accent)}
-.v-quote .e-name{font-size:clamp(1.95rem,5.4vw,2.6rem)}
-.v-quote .e-body{display:flex;flex-direction:column;gap:18px}
-
-/* --- 6. MEDIA — lista a ancho completo --- */
-.v-mid{padding:44px 0 48px;gap:16px}
-.v-mid .e-name{font-size:clamp(2rem,5.6vw,2.8rem)}
-.v-mid .tag,.v-large .tag,.v-row .tag{align-self:flex-start;border:1px solid var(--line-2);border-radius:999px;padding:3px 9px;font:500 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)}
-
-.empty{display:none;padding:64px 0;text-align:center;color:var(--fg-2)}
+.empty{display:none;padding:56px 0;text-align:center;color:var(--fg-2)}
 .empty.on{display:block}
 .empty p{font-family:var(--f-serif);font-size:2rem;margin:0 0 12px;color:var(--fg)}
-.empty button{background:none;border:1px solid var(--line-2);border-radius:999px;padding:8px 16px;cursor:pointer}
+.empty button{background:none;border:1px solid var(--line-2);border-radius:2px;padding:8px 16px;cursor:pointer}
 
 /* ==========================================================
    QUÉ HA HECHO EL AGENTE
@@ -383,17 +383,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <input id="q" type="search" placeholder="Buscar por nombre, uso o categoría" autocomplete="off" enterkeyhint="search">
       <kbd>/</kbd>
     </label>
-    <div class="chips" id="chips" aria-label="Filtrar por categoría"></div>
+    <div class="filters">
+      <label class="sel sel-group"><span class="sr" id="group-sr">Tipo de herramienta</span><select id="group-sel"></select></label>
+      <label class="sel"><span class="sr" id="trade-sr">Para mi negocio</span><select id="trade-sel"></select></label>
+      <label class="check"><input type="checkbox" id="free-only"><span id="free-lbl">Con plan gratis</span></label>
+    </div>
   </div>
+  <div class="wrap"><div class="tabs" id="tabs" role="group" aria-label="Tipo de herramienta"></div></div>
 </div>
 
 <main>
   <!-- ======================= DIRECTORIO ======================= -->
   <section id="directorio" class="wrap" aria-labelledby="dir-title">
+    <div class="feat" id="featured"></div>
     <div class="dir-head">
       <h2 class="sec-title" id="dir-title">El <em>índice</em></h2>
       <span class="count mono" id="count" aria-live="polite">31 resultados</span>
     </div>
+    <div class="subcats" id="subcats" role="group" hidden></div>
     <div class="dir" id="dir"></div>
     <div class="empty" id="empty">
       <p id="empty-title">Nada por aquí.</p>
@@ -601,6 +608,83 @@ const LAYOUT = [
 /* ==========================================================
    RENDER
    ========================================================== */
+/* ==========================================================
+   PORTADA — grupos, negocios y buscador
+   GROUPS agrupa las categorías de CATS en 8 bloques. Una categoría
+   nueva que no esté en ningún grupo sale sola, como grupo propio,
+   hasta que se añada aquí.
+   TRADES: herramientas pensadas para cada tipo de negocio (por su
+   nombre exacto en TOOLS) y las palabras con que la gente lo busca.
+   SYNONYMS: palabras que el buscador trata como equivalentes.
+   Las 3 primeras herramientas de TOOLS salen como destacadas.
+   ========================================================== */
+const GROUPS = [
+  {id:"asistentes", es:"Asistentes y escritura", en:"Assistants & writing", cats:["Asistentes","Investigación","Escritura"]},
+  {id:"organizar", es:"Organizar y automatizar", en:"Organize & automate", cats:["Automatización","Productividad","Reuniones","Formularios y encuestas","Gestión de equipos"]},
+  {id:"marketing", es:"Marketing y redes", en:"Marketing & social", cats:["Marketing","Diseño","Redes sociales","Email marketing","Boletines y newsletters","SEO","Analítica web"]},
+  {id:"clientes", es:"Clientes y ventas", en:"Customers & sales", cats:["Ventas y CRM","Atención al cliente","Mensajería","Teléfono y llamadas","Reservas y citas"]},
+  {id:"dinero", es:"Dinero y operaciones", en:"Money & operations", cats:["Contabilidad y finanzas","Pagos y punto de venta","Nóminas y RRHH","Servicios a domicilio"]},
+  {id:"web", es:"Web y tienda online", en:"Website & online store", cats:["Páginas web","Ventas online"]},
+  {id:"video", es:"Vídeo y audio", en:"Video & audio", cats:["Vídeo","Voz y audio","Audio","Podcast y grabación"]},
+  {id:"local", es:"IA local", en:"Local AI", cats:["IA local"]}
+];
+const TRADES = [
+  {id:"oficios", es:"Oficios y servicios a domicilio", en:"Trades & home services",
+   tools:["Jobber","Housecall Pro","Quo (antes OpenPhone)","Bland","Vapi","Square","Stripe","QuickBooks Online","Wave","Dext","PandaDoc","Connecteam","Calendly","Tally","Jotform","Zapier","Make","Durable","ChatGPT","Loom","Krisp","Wispr Flow"],
+   words:["oficio","oficios","contratista","contratistas","plomero","fontanero","electricista","pintor","limpieza","jardinero","jardineria","reformas","remodelacion","construccion","techos","tejados","aire acondicionado","hvac","moho","handyman","contractor","plumber","electrician","painter","cleaning","landscaping","roofing","remodeling","trades"]},
+  {id:"restaurantes", es:"Restaurantes y cafeterías", en:"Restaurants & cafes",
+   tools:["Square","Homebase","Connecteam","Canva · Magic Studio","Adobe Express","Photoroom","Metricool","Buffer","Manychat","Wix","Squarespace","Vapi","Bland","Mailchimp","Brevo","CapCut","ChatGPT"],
+   words:["restaurante","restaurantes","cafeteria","cafe","bar","food truck","panaderia","pizzeria","comida","menu","restaurant","bakery","diner","catering"]},
+  {id:"tiendas", es:"Tiendas y venta online", en:"Shops & online stores",
+   tools:["Shopify","Square","Stripe","Photoroom","Canva · Magic Studio","Adobe Express","Klaviyo","Mailchimp","MailerLite","Manychat","Intercom Fin","Tidio","Chatbase","Metricool","Buffer","CapCut","Wix","Squarespace","Airtable","Ideogram","Midjourney"],
+   words:["tienda","tiendas","comercio","boutique","ecommerce","e-commerce","venta online","productos","inventario","store","shop","retail","online store"]},
+  {id:"salud", es:"Clínicas, salones y bienestar", en:"Clinics, salons & wellness",
+   tools:["Fresha","Calendly","Cal.com","Square","Bland","Vapi","Quo (antes OpenPhone)","Tidio","Manychat","Homebase","Connecteam","Jotform","Canva · Magic Studio","Metricool","Wix","Squarespace","AnythingLLM"],
+   words:["clinica","consultorio","dentista","dental","medico","peluqueria","barberia","salon","spa","estetica","unas","fisioterapia","veterinaria","bienestar","gimnasio","clinic","dentist","doctor","barber","nail","medspa","wellness","gym","vet"]},
+  {id:"oficinas", es:"Oficinas y servicios profesionales", en:"Offices & professional services",
+   tools:["Microsoft 365 Copilot","Gemini en Google Workspace","Claude","NotebookLM","PandaDoc","HoneyBook","FreshBooks","Xero","QuickBooks Online","Dext","Gusto","Fireflies","Otter.ai","Fathom","tl;dv","Calendly","Gamma","DeepL","Grammarly","Superhuman","Shortwave","Slack","Asana","monday.com","ClickUp","Notion AI","HubSpot · Breeze / Agent Hub","Pipedrive","Attio","Zoho CRM","AnythingLLM","Ollama","LM Studio"],
+   words:["oficina","despacho","abogado","abogados","asesoria","gestoria","contador","contable","agencia","inmobiliaria","seguros","consultor","consultoria","arquitecto","lawyer","attorney","accountant","cpa","agency","realtor","real estate","insurance","consultant","office"]}
+];
+const SYNONYMS = [
+  ["reseña","reseñas","opinion","opiniones","valoracion","review","reviews"],
+  ["responder","respuesta","respuestas","contestar","reply","answer"],
+  ["factura","facturas","facturar","facturacion","cobro","cobrar","invoice","invoicing","billing"],
+  ["presupuesto","presupuestos","cotizacion","estimado","estimate","quote"],
+  ["cita","citas","reserva","reservas","agenda","agendar","calendario","booking","appointment","calendar","schedule"],
+  ["contabilidad","contable","impuestos","gastos","recibos","tickets","bookkeeping","accounting","taxes","expenses","receipts"],
+  ["pago","pagos","tarjeta","datafono","payment","payments","card"],
+  ["web","pagina","sitio","website","landing"],
+  ["llamada","llamadas","telefono","llamar","contestador","recepcionista","call","calls","phone","receptionist","voicemail"],
+  ["whatsapp","mensaje","mensajes","chat","dm","sms","message","text"],
+  ["correo","correos","email","mail","newsletter","boletin","mailing","inbox"],
+  ["video","videos","reel","reels","tiktok","youtube","clip","clips","shorts"],
+  ["logo","diseño","flyer","cartel","imagen","imagenes","foto","fotos","design","image","photo","photos"],
+  ["redes","social","publicacion","publicaciones","post","posts","instagram","facebook"],
+  ["nomina","nominas","sueldo","sueldos","empleado","empleados","turno","turnos","horario","payroll","employee","employees","shift","shifts"],
+  ["formulario","formularios","encuesta","encuestas","form","forms","survey"],
+  ["traducir","traduccion","traductor","ingles","translate","translation","translator"],
+  ["privado","privacidad","local","internet","offline","private","privacy"],
+  ["reunion","reuniones","acta","actas","transcribir","transcripcion","notas","meeting","meetings","transcribe","transcript","notes"],
+  ["contrato","contratos","firma","firmar","documento","documentos","pdf","contract","sign","signature","document"],
+  ["voz","locucion","doblaje","voice","voiceover"],
+  ["automatizar","automatizacion","conectar","integrar","automate","automation","integration"],
+  ["cliente","clientes","crm","ventas","venta","lead","leads","customer","customers","sales"],
+  ["soporte","atencion","ayuda","support","helpdesk"],
+  ["tarea","tareas","proyecto","proyectos","equipo","task","tasks","project","projects","team"]
+];
+const HOME_UI = {
+  es:{featured:"Destacadas", groupsLabel:"Tipo de herramienta", allGroups:"Todo", tradeLabel:"Para mi negocio", tradeAll:"Cualquier negocio", freeOnly:"Con plan gratis", freeTag:"Plan gratis", subAll:"Todas", resultsFor:"para", groupCount:n=>`${n} herramienta${n===1?"":"s"}`},
+  en:{featured:"Featured", groupsLabel:"Type of tool", allGroups:"All", tradeLabel:"For my business", tradeAll:"Any business", freeOnly:"Has a free plan", freeTag:"Free plan", subAll:"All", resultsFor:"for", groupCount:n=>`${n} tool${n===1?"":"s"}`}
+};
+/* Plan gratis de verdad: algún tramo del precio en español dice "gratis"
+   y no es una prueba, unos días o un crédito suelto. */
+const FREE_NOT = /prueba|trial|\d+\s*d[ií]as gratis|\d+\s*days free|\d+\s*d[ií]as\)|\d+\s*days\)|sin plan gratis|no free plan|cr[eé]dito gratis|dise[ñn]o gratis/i;
+const hasFreePlan = t => String(t.price).split("·").some(s => /(^|[^a-záéíóúñ])(gratis|free)([^a-záéíóúñ]|$)/i.test(s) && !FREE_NOT.test(s));
+/* Grupos completos: los de GROUPS más uno por cada categoría sin grupo. */
+const homeGroups = () => {
+  const used = new Set(GROUPS.flatMap(g => g.cats));
+  return GROUPS.concat(CATS.filter(c => !used.has(c)).map(c => ({id:"cat-"+c.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-"), es:c, en:(CAT_EN[c]||c), cats:[c]})));
+};
 const $ = s=>document.querySelector(s);
 const pad = n=>String(n).padStart(2,"0");
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -618,85 +702,153 @@ function observeRv(scope){
   scope.querySelectorAll(".rv:not(.in)").forEach(el=>io.observe(el));
 }
 
-function entry(t,i){
+/* ==========================================================
+   PORTADA — destacadas arriba y el resto en filas compactas,
+   agrupadas por tipo de herramienta
+   ========================================================== */
+const H = ()=>HOME_UI[lang];
+const FEATURED = 3;
+const G = homeGroups();
+const groupOf = {}; G.forEach(g=>g.cats.forEach(c=>groupOf[c]=g.id));
+const groupName = g => lang==="en" ? g.en : g.es;
+const FREE = TOOLS.map(hasFreePlan);
+const toolLink = (t, inner, cls) => { const slug = ARTICLE_SLUGS[t.name]; return slug ? `<a class="${cls}" href="#articulo-${slug}">${inner}</a>` : inner; };
+const visitLink = t => `<a class="e-link" href="${esc(t.url)}" target="_blank" rel="noopener">${U().visit} ${arrow}<span class="sr"> ${esc(t.name)}</span></a>`;
+
+function row(t,i){
   const en = lang==="en" ? TOOLS_EN[i] : null;
-  const descTxt = en ? en.desc : t.desc;
-  const priceTxt = en ? en.price : t.price;
-  const quoteTxt = en && en.quote ? en.quote : t.quote;
-  const catTxt = catName(t.cat);
-  const n = pad(i+1), v = t.layout.split(" ")[0];
-  const top  = `<div class="e-top"><span class="e-idx">${n}</span><span class="e-cat">${esc(catTxt)}</span></div>`;
-  const meta = `<div class="e-meta"><span class="e-price">${price(priceTxt)}</span><a class="e-link" href="${esc(t.url)}" target="_blank" rel="noopener">${U().visit} ${arrow}<span class="sr"> ${esc(t.name)}</span></a></div>`;
+  const free = FREE[i] ? ` · <span class="free">${esc(H().freeTag)}</span>` : "";
+  return `<article class="e" data-i="${i}"><div class="e-head"><h3 class="e-name">${toolLink(t, esc(t.name), "e-title-link")}</h3><span class="e-cat mono">${pad(i+1)} · ${esc(catName(t.cat))}${free}</span></div><p class="e-desc">${esc(en ? en.desc : t.desc)}</p><span class="e-price">${esc(en ? en.price : t.price)}</span>${visitLink(t)}</article>`;
+}
+function featuredCard(t,i){
+  const en = lang==="en" ? TOOLS_EN[i] : null;
   const slug = ARTICLE_SLUGS[t.name];
-  const name = slug
-    ? `<h3 class="e-name"><a class="e-title-link" href="#articulo-${slug}">${esc(t.name)}</a></h3><a class="e-art-hint mono" href="#articulo-${slug}">${esc(U().artHint)}</a>`
-    : `<h3 class="e-name">${esc(t.name)}</h3>`;
-  const desc = `<p class="e-desc">${esc(descTxt)}</p>`;
-  const newTag = t.new ? `<span class="tag">${esc(U().tagNew)}</span>` : "";
-  let inner;
-  switch(v){
-    case "feature": {
-      const [a,...b] = t.name.split(" ");
-      const fname = `${esc(a)}${b.length?` <em>${esc(b.join(" "))}</em>`:""}`;
-      inner = `<div class="e-top"><span class="badge">${esc(U().badge)}</span><span class="e-cat">${n} — ${esc(catTxt)}</span></div>
-        <h3 class="e-name">${slug?`<a class="e-title-link" href="#articulo-${slug}">${fname}</a>`:fname}</h3>
-        ${slug?`<a class="e-art-hint mono" href="#articulo-${slug}">${esc(U().artHint)}</a>`:""}
-        <div class="e-side">${desc}${meta}</div>`; break;
-    }
-    case "large":  inner = `${top}${newTag}<div class="big-n" aria-hidden="true">${n}</div>${name}${desc}${meta}`; break;
-    case "quote":  inner = `${top}<blockquote>${esc(quoteTxt)}</blockquote><div class="e-body"><div>${name}${desc}</div>${meta}</div>`; break;
-    case "mid":    inner = `${top}${newTag}${name}${desc}${meta}`; break;
-    default:       inner = `${top}${newTag}${name}${desc}${meta}`;
-  }
-  const searchText = (t.name+" "+t.desc+" "+t.cat+" "+(TOOLS_EN[i]?TOOLS_EN[i].desc+" "+(CAT_EN[t.cat]||""):"")).toLowerCase();
-  return `<article class="e v-${t.layout} rv" data-cat="${esc(t.cat)}" data-text="${esc(searchText)}">${inner}</article>`;
+  return `<article class="f"><span class="f-top mono">${i===0 ? esc(U().badge) : pad(i+1)} — ${esc(catName(t.cat))}</span><h3 class="f-name">${toolLink(t, esc(t.name), "e-title-link")}</h3><p class="f-desc">${esc(en ? en.desc : t.desc)}</p><span class="e-price">${esc(en ? en.price : t.price)}</span><div class="f-links">${slug ? `<a class="e-art-hint mono" href="#articulo-${slug}">${esc(U().artHint)}</a>` : ""}${visitLink(t)}</div></article>`;
 }
 let items = [];
 function renderDir(){
-  $("#dir").innerHTML = TOOLS.map(entry).join("");
-  items = [...document.querySelectorAll(".e")];
-  observeRv($("#dir"));
+  $("#featured").innerHTML = `<h2 class="feat-title mono">${esc(H().featured)}</h2><div class="feat-list">${TOOLS.slice(0,FEATURED).map(featuredCard).join("")}</div>`;
+  $("#dir").innerHTML = G.map(g=>{
+    const list = TOOLS.map((t,i)=>[t,i]).filter(([t])=>g.cats.includes(t.cat)).sort((a,b)=>g.cats.indexOf(a[0].cat)-g.cats.indexOf(b[0].cat) || a[1]-b[1]);
+    return `<section class="grp" data-g="${esc(g.id)}" aria-labelledby="g-${esc(g.id)}"><h2 class="grp-title" id="g-${esc(g.id)}">${esc(groupName(g))} <span class="mono">${list.length}</span></h2><div class="grp-list">${list.map(([t,i])=>row(t,i)).join("")}</div></section>`;
+  }).join("");
+  items = [];
+  document.querySelectorAll("#dir .e").forEach(el=>{ items[+el.dataset.i] = el; });
 }
 renderDir();
 $("#stat-total").textContent = TOOLS.length;
 
-/* chips de categoría con recuento */
-const counts = TOOLS.reduce((m,t)=>(m[t.cat]=(m[t.cat]||0)+1,m),{});
-function renderChips(){
-  $("#chips").setAttribute("aria-label", U().chipsLabel);
-  $("#chips").innerHTML = ["Todas",...CATS].map((c,i)=>{
-    const label = i===0 ? U().all : catName(c);
-    const pressed = (i===0 && cat==="Todas") || c===cat;
-    return `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${pressed}">${esc(label)}<sup>${i===0?TOOLS.length:(counts[c]||0)}</sup></button>`;
-  }).join("");
+/* ==========================================================
+   FILTROS: grupo, subcategoría, tipo de negocio y plan gratis
+   ========================================================== */
+let grp = "all", sub = "all", trade = "all", freeOnly = false;
+const inTrade = (id,t) => { const tr = TRADES.find(x=>x.id===id); return !!tr && tr.tools.includes(t.name); };
+function renderFilters(){
+  const n = id => TOOLS.filter(t=>groupOf[t.cat]===id).length;
+  $("#tabs").setAttribute("aria-label", H().groupsLabel);
+  $("#tabs").innerHTML = [["all", H().allGroups, TOOLS.length], ...G.map(g=>[g.id, groupName(g), n(g.id)])]
+    .map(([id,label,c])=>`<button type="button" class="tab" data-g="${esc(id)}" aria-pressed="${grp===id}">${esc(label)}<span class="mono">${c}</span></button>`).join("");
+  $("#group-sel").innerHTML = [["all", H().allGroups+" ("+TOOLS.length+")"], ...G.map(g=>[g.id, groupName(g)+" ("+n(g.id)+")"])]
+    .map(([id,label])=>`<option value="${esc(id)}"${grp===id?" selected":""}>${esc(label)}</option>`).join("");
+  $("#trade-sel").innerHTML = [["all", H().tradeAll], ...TRADES.map(t=>[t.id, lang==="en"?t.en:t.es])]
+    .map(([id,label])=>`<option value="${esc(id)}"${trade===id?" selected":""}>${esc(label)}</option>`).join("");
+  $("#group-sr").textContent = H().groupsLabel;
+  $("#trade-sr").textContent = H().tradeLabel;
+  $("#free-lbl").textContent = H().freeOnly;
+  renderSubcats();
 }
+function renderSubcats(){
+  const g = G.find(x=>x.id===grp);
+  const box = $("#subcats");
+  if(!g || g.cats.length<2){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = [["all", H().subAll], ...g.cats.map(c=>[c, catName(c)])]
+    .map(([c,label])=>`<button type="button" class="tab" data-c="${esc(c)}" aria-pressed="${sub===c}">${esc(label)}<span class="mono">${c==="all"?TOOLS.filter(t=>g.cats.includes(t.cat)).length:TOOLS.filter(t=>t.cat===c).length}</span></button>`).join("");
+}
+function setGroup(id){ grp = id; sub = "all"; renderFilters(); apply(); }
 
 /* ==========================================================
-   FILTRO + BÚSQUEDA
+   BUSCADOR — busca cada palabra por separado, entiende
+   sinónimos y oficios, y ordena por lo que más coincide
    ========================================================== */
-let cat = "Todas";
 const q = $("#q");
-const norm = s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-function apply(){
-  const term = norm(q.value.trim());
-  let shown = 0;
-  items.forEach(el=>{
-    const ok = (cat==="Todas"||el.dataset.cat===cat) && (!term||norm(el.dataset.text).includes(term));
-    el.hidden = !ok; if(ok){ shown++; el.classList.add("in"); }
-  });
-  $("#count").textContent = `${shown} ${shown===1?U().result:U().results}`;
-  $("#empty").classList.toggle("on",shown===0);
+const norm = s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const STOP = new Set("a al algo como con de del el en es esta este la las lo los me mi mis o para por que se sin su sus te tu un una uno y ia ai an and for in is my of on or the to with que quiero necesito busco herramienta herramientas tool tools app apps".split(" "));
+const stem = w => w.length>5 && /(ar|er|ir)$/.test(w) ? w.slice(0,-2) : w.length>4 && /[^aeiou]es$/.test(w) ? w.slice(0,-2) : w.length>3 && /s$/.test(w) ? w.slice(0,-1) : w;
+const SYN = SYNONYMS.map(g=>g.map(w=>stem(norm(w))));
+const TRADE_WORDS = TRADES.map(t=>({id:t.id, words:t.words.map(w=>norm(w))}));
+const FREE_WORDS = new Set(["gratis","gratuito","gratuita","free"]);
+let haystack = [], catHay = [];
+function buildHaystack(){
+  catHay = TOOLS.map(t=>norm([t.cat, CAT_EN[t.cat]||"", ...G.filter(g=>g.cats.includes(t.cat)).flatMap(g=>[g.es,g.en])].join(" ")));
+  haystack = TOOLS.map((t,i)=>norm([t.name, t.desc, TOOLS_EN[i]?.desc||""].join(" "))+" "+catHay[i]);
 }
-$("#chips").addEventListener("click",e=>{
-  const b = e.target.closest(".chip"); if(!b) return;
-  cat = b.dataset.cat;
-  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
-  apply();
-});
+const occ = (hay,a)=>{ let n = 0, p = 0; while(n<4 && (p = hay.indexOf(a,p))!==-1){ n++; p += a.length; } return n; };
+buildHaystack();
+function parseQuery(raw){
+  const text = norm(raw).trim();
+  if(!text) return null;
+  const trades = TRADE_WORDS.filter(t=>t.words.some(w=>w.includes(" ") ? text.includes(w) : text.split(/[^a-z0-9.]+/).some(x=>x===w || stem(x)===stem(w)))).map(t=>t.id);
+  const tradeWords = new Set(TRADE_WORDS.filter(t=>trades.includes(t.id)).flatMap(t=>t.words.flatMap(w=>w.split(" "))).map(stem));
+  const words = text.split(/[^a-z0-9.;]+/).filter(w=>w && !STOP.has(w));
+  const free = words.some(w=>FREE_WORDS.has(w));
+  const terms = words.filter(w=>!FREE_WORDS.has(w)).map(stem).filter(w=>!tradeWords.has(w)).map(w=>{
+    const alts = new Set([w]);
+    SYN.forEach(g=>{ if(g.some(x=>x===w || (w.length>=4 && x.startsWith(w)) || (x.length>=4 && w.startsWith(x)))) g.forEach(x=>alts.add(x)); });
+    return [...alts];
+  });
+  return {terms, trades, free};
+}
+function score(i, Q){
+  const t = TOOLS[i], name = norm(t.name), hay = haystack[i];
+  let s = 0, hits = 0;
+  Q.terms.forEach(alts=>{
+    if(alts.some(a=>name.includes(a))){ s += 10; hits++; }
+    else { const c = Math.max(...alts.map(a=>occ(hay,a))); if(c){ s += 1 + c; hits++; } }
+    if(alts.some(a=>catHay[i].includes(a))) s += 4;
+  });
+  if(Q.trades.length){
+    const pos = Q.trades.map(id=>TRADES.find(x=>x.id===id)).filter(tr=>tr.tools.includes(t.name)).map(tr=>1 - tr.tools.indexOf(t.name)/tr.tools.length);
+    if(pos.length){ s += 3 + 4*Math.max(...pos); hits++; } else if(!Q.terms.length) return 0;
+  }
+  if(Q.free){ if(!FREE[i]) return 0; if(!Q.terms.length && !Q.trades.length) s += 1; }
+  if(Q.terms.length && !hits) return 0;
+  return s + (hits===Q.terms.length+(Q.trades.length?1:0) ? 6 : 0);
+}
+function apply(){
+  const Q = parseQuery(q.value);
+  const searching = !!Q && (Q.terms.length>0 || Q.trades.length>0 || Q.free);
+  let shown = 0;
+  items.forEach((el,i)=>{
+    const t = TOOLS[i];
+    let ok = (grp==="all"||groupOf[t.cat]===grp) && (sub==="all"||t.cat===sub) && (trade==="all"||inTrade(trade,t)) && (!freeOnly||FREE[i]);
+    let s = 0;
+    if(ok && searching){ s = score(i,Q); ok = s>0; }
+    el.hidden = !ok;
+    el.style.order = searching ? String(Math.round((300-s)*10)*1000+i) : "";
+    if(ok) shown++;
+  });
+  document.querySelectorAll("#dir .grp").forEach(sec=>{
+    const n = sec.querySelectorAll(".e:not([hidden])").length;
+    sec.hidden = n===0;
+    const c = sec.querySelector(".grp-title .mono"); if(c) c.textContent = n;
+  });
+  $("#dir").classList.toggle("flat", searching);
+  const filtered = searching || grp!=="all" || trade!=="all" || freeOnly;
+  $("#featured").hidden = filtered;
+  const word = shown===1 ? U().result : U().results;
+  $("#count").textContent = searching && q.value.trim() ? `${shown} ${word} ${H().resultsFor} «${q.value.trim()}»` : `${shown} ${word}`;
+  $("#empty").classList.toggle("on", shown===0);
+}
+$("#tabs").addEventListener("click",e=>{ const b = e.target.closest(".tab"); if(b) setGroup(b.dataset.g); });
+$("#group-sel").addEventListener("change",e=>setGroup(e.target.value));
+$("#subcats").addEventListener("click",e=>{ const b = e.target.closest(".tab"); if(!b) return; sub = b.dataset.c; renderSubcats(); apply(); });
+$("#trade-sel").addEventListener("change",e=>{ trade = e.target.value; apply(); });
+$("#free-only").addEventListener("change",e=>{ freeOnly = e.target.checked; apply(); });
 q.addEventListener("input",apply);
-$("#reset").addEventListener("click",()=>{ q.value=""; $("#chips .chip").click(); });
+$("#reset").addEventListener("click",()=>{ q.value=""; grp="all"; sub="all"; trade="all"; freeOnly=false; $("#free-only").checked=false; renderFilters(); apply(); });
 addEventListener("keydown",e=>{
-  if(e.key==="/" && document.activeElement!==q){ e.preventDefault(); q.focus(); }
+  if(e.key==="/" && document.activeElement!==q && !/input|select|textarea/i.test(document.activeElement?.tagName||"")){ e.preventDefault(); q.focus(); }
   if(e.key==="Escape" && document.activeElement===q){ q.value=""; apply(); q.blur(); }
 });
 
@@ -6110,7 +6262,7 @@ function setLang(l){
   lang = (l==="en") ? "en" : "es";
   applyStatic();
   renderDir();
-  renderChips();
+  renderFilters();
   renderLog();
   renderArticle();
   apply();
@@ -6119,7 +6271,7 @@ $("#lang-es").addEventListener("click",()=>setLang("es"));
 $("#lang-en").addEventListener("click",()=>setLang("en"));
 /* arranque: español por defecto */
 applyStatic();
-renderChips();
+renderFilters();
 renderArticle();
 apply();
 route();

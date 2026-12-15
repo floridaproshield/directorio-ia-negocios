@@ -91,7 +91,11 @@ function readData(html) {
   vm.createContext(box)
   vm.runInContext(
     `${code.slice(0, dataEnd)}\n${slugs}\n${code.slice(articlesAt, articlesEnd)}\n` +
-      'globalThis.DATA={TOOLS,TOOLS_EN,CAT_EN,UI,ARTICLE_SLUGS,ARTICLES}',
+      'globalThis.DATA={TOOLS,TOOLS_EN,CAT_EN,UI,ARTICLE_SLUGS,ARTICLES,' +
+      // Home page groups and labels (absent in older copies of index.html).
+      'GROUPS:typeof homeGroups==="function"?homeGroups():null,' +
+      'FREE:typeof hasFreePlan==="function"?TOOLS.map(hasFreePlan):TOOLS.map(()=>false),' +
+      'HOME_UI:typeof HOME_UI==="object"?{es:{featured:HOME_UI.es.featured,freeTag:HOME_UI.es.freeTag},en:{featured:HOME_UI.en.featured,freeTag:HOME_UI.en.freeTag}}:null}',
     box,
   )
   const data = JSON.parse(JSON.stringify(box.DATA))
@@ -100,7 +104,9 @@ function readData(html) {
 }
 
 function build(html, data, lastmod) {
-  const { TOOLS, TOOLS_EN, CAT_EN, UI, ARTICLE_SLUGS, ARTICLES } = data
+  const { TOOLS, TOOLS_EN, CAT_EN, UI, ARTICLE_SLUGS, ARTICLES, FREE } = data
+  const GROUPS = data.GROUPS || [...new Set(TOOLS.map((t) => t.cat))].map((c) => ({ id: c, es: c, en: CAT_EN[c] || c, cats: [c] }))
+  const HOME_UI = data.HOME_UI || { es: { featured: 'Destacadas', freeTag: 'Plan gratis' }, en: { featured: 'Featured', freeTag: 'Free plan' } }
   const style = html.match(/<style>[\s\S]*?<\/style>/)[0].replace(/\.art-body h3/g, '.art-body h2')
   const fonts = html.match(/<link rel="preconnect"[\s\S]*?rel="stylesheet">/)[0]
 
@@ -120,13 +126,35 @@ function build(html, data, lastmod) {
   })
   const withPage = tools.filter((t) => t.slug)
 
+  // Same markup the page script draws (index.html, "PORTADA"): three featured
+  // tools, then every tool in a compact row, grouped by type of tool.
+  const nameLink = (tool, lang, html) =>
+    tool.slug ? `<a class="e-title-link" href="${toolPath(lang, tool.slug)}">${html}</a>` : html
+  const visit = (tool, lang) =>
+    `<a class="e-link" href="${esc(tool.url)}" target="_blank" rel="noopener">${esc(UI[lang].visit)} ${arrow}<span class="sr"> ${esc(tool.name)}</span></a>`
   const entry = (tool, lang) => {
     const t = tool.text[lang]
-    const name = tool.slug
-      ? `<a class="e-title-link" href="${toolPath(lang, tool.slug)}">${esc(tool.name)}</a>`
-      : esc(tool.name)
-    return `<article class="e v-row"><div class="e-top"><span class="e-idx">${pad(tool.index + 1)}</span><span class="e-cat">${esc(t.cat)}</span></div><h3 class="e-name">${name}</h3><p class="e-desc">${esc(t.desc)}</p><div class="e-meta"><span class="e-price">${esc(t.price)}</span><a class="e-link" href="${esc(tool.url)}" target="_blank" rel="noopener">${esc(UI[lang].visit)} ${arrow}<span class="sr"> ${esc(tool.name)}</span></a></div></article>`
+    const free = FREE[tool.index] ? ` · <span class="free">${esc(HOME_UI[lang].freeTag)}</span>` : ''
+    return `<article class="e" data-i="${tool.index}"><div class="e-head"><h3 class="e-name">${nameLink(tool, lang, esc(tool.name))}</h3><span class="e-cat mono">${pad(tool.index + 1)} · ${esc(t.cat)}${free}</span></div><p class="e-desc">${esc(t.desc)}</p><span class="e-price">${esc(t.price)}</span>${visit(tool, lang)}</article>`
   }
+  const featured = (lang) =>
+    `<h2 class="feat-title mono">${esc(HOME_UI[lang].featured)}</h2><div class="feat-list">${tools
+      .slice(0, 3)
+      .map((tool, i) => {
+        const t = tool.text[lang]
+        const read = tool.slug ? `<a class="e-art-hint mono" href="${toolPath(lang, tool.slug)}">${esc(UI[lang].artHint)}</a>` : ''
+        return `<article class="f"><span class="f-top mono">${i === 0 ? esc(UI[lang].badge) : pad(i + 1)} — ${esc(t.cat)}</span><h3 class="f-name">${nameLink(tool, lang, esc(tool.name))}</h3><p class="f-desc">${esc(t.desc)}</p><span class="e-price">${esc(t.price)}</span><div class="f-links">${read}${visit(tool, lang)}</div></article>`
+      })
+      .join('')}</div>`
+  const groupId = (g) => `g-${g.id}`
+  const grouped = (lang) =>
+    GROUPS.map((g) => {
+      const list = tools
+        .filter((t) => g.cats.includes(t.cat))
+        .sort((a, b) => g.cats.indexOf(a.cat) - g.cats.indexOf(b.cat) || a.index - b.index)
+      if (!list.length) return ''
+      return `<section class="grp" data-g="${esc(g.id)}" aria-labelledby="${groupId(g)}"><h2 class="grp-title" id="${groupId(g)}">${esc(g[lang])} <span class="mono">${list.length}</span></h2><div class="grp-list">${list.map((t) => entry(t, lang)).join('')}</div></section>`
+    }).join('')
 
   const alternates = (es, en) =>
     `<link rel="alternate" hreflang="es" href="${SITE}${es}">\n<link rel="alternate" hreflang="en" href="${SITE}${en}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${es}">`
@@ -166,6 +194,9 @@ ${style}
 .index-head h1{margin:0 0 20px;font-weight:600;letter-spacing:-.05em;line-height:.95;font-size:clamp(3rem,10vw,7rem)}
 .index-head h1 em{font-family:var(--f-serif);font-weight:400;font-style:italic;letter-spacing:-.03em}
 .index-head p{margin:0;max-width:52ch;color:var(--fg-2);line-height:1.65}
+.en-tabs{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:28px}
+.en-tabs a{text-decoration:none}
+.grp{scroll-margin-top:16px}
 </style>
 ${ld.map(json).join('\n')}
 </head>
@@ -283,7 +314,7 @@ ${foot}
     title: 'AI tools for small businesses, reviewed daily | AI Tools Directory',
     description: `${TOOLS.length} AI tools for small businesses, by category, with clear pricing and an article on each one. Checked every day.`,
     ld: [itemList('en')],
-    body: `<section class="wrap"><div class="index-head"><h1>AI tools for <em>small businesses</em></h1><p>${UI.en.lede}</p></div><div class="dir">${tools.map((t) => entry(t, 'en')).join('')}</div></section>`,
+    body: `<section class="wrap"><div class="index-head"><h1>AI tools for <em>small businesses</em></h1><p>${UI.en.lede}</p><nav class="tabs en-tabs" aria-label="Type of tool">${GROUPS.map((g) => `<a class="tab" href="#${groupId(g)}">${esc(g.en)}<span class="mono">${tools.filter((t) => g.cats.includes(t.cat)).length}</span></a>`).join('')}</nav></div><div class="feat">${featured('en')}</div><div class="dir">${grouped('en')}</div></section>`,
   })
 
   // The Spanish home keeps its interactive page; it gains the same content as
@@ -313,7 +344,11 @@ ${foot}
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(HOME_ES.description)}">`)
     // The page script sets the title again on load from its own copy; keep them the same.
     .replace(/(es:\{title:)"[^"]*",meta:"[^"]*"/, (_, a) => `${a}${JSON.stringify(HOME_ES.title)},meta:${JSON.stringify(HOME_ES.description)}`)
-  home = replaceOnce(home, '<div class="dir" id="dir"></div>', `<div class="dir" id="dir">${tools.map((t) => entry(t, 'es')).join('')}</div>`)
+  home = replaceOnce(home, '<div class="dir" id="dir"></div>', `<div class="dir" id="dir">${grouped('es')}</div>`)
+  home = home.replace('<div class="feat" id="featured"></div>', `<div class="feat" id="featured">${featured('es')}</div>`)
+  // The edition date in the top bar is typed by hand; use the last review date.
+  const [y, m, d] = lastmod.split('-')
+  home = home.replace(/(<span class="mono ed">)[^<]*(<\/span>)/, `$1Ed. ${d}·${m}·${y.slice(2)}$2`)
   home = replaceOnce(home, '<span id="foot-2">', '<a href="/en" hreflang="en">English</a>\n    <span id="foot-2">')
   // The numbers in index.html are typed by hand and go stale between reviews;
   // the plain HTML (what search engines and the first paint see) uses the data.
