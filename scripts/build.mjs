@@ -35,7 +35,7 @@ const homePath = (lang) => (lang === 'en' ? '/en' : '/')
 
 
 // Títulos y descripciones a mano para las fichas que ya salen en Google,
-// escritos con las búsquedas reales de Search Console (revisión 2026-12-12).
+// escritos con las búsquedas reales de Search Console (revisión 2026-12-12; ampliada 2026-12-16 con las fichas que ya salen entre los 10 primeros).
 const SEO = {
   es: {
     slack: ['Slack para empresas pequeñas: qué es, precios y plan gratis', 'Qué es Slack, cuánto cuesta en 2026 y cuándo basta el plan gratis para un equipo de 3 a 10 personas. Límites, precio de Pro y alternativas.'],
@@ -51,6 +51,14 @@ const SEO = {
     honeybook: ['HoneyBook: qué es, precio y para qué negocios sirve', 'HoneyBook junta presupuestos, contratos, facturas y cobros para negocios de servicios por $29 al mes. Para quién compensa, límites y alternativas.'],
     jobber: ['Jobber: qué es, precios y si compensa para tu negocio de oficios', 'Jobber reúne presupuestos, agenda, facturas y cobros para negocios de oficios. Cuánto cuesta, cómo sube el precio con cada trabajador y alternativas.'],
     photoroom: ['Photoroom: qué es, precio y cómo hacer fotos de producto', 'Photoroom quita el fondo y deja tus fotos de producto como de estudio con el móvil. Precio ($13/mes), plan gratis y para qué tiendas compensa.'],
+    substack: ["Substack: precio, comisión del 10% y si te conviene", "Publicar en Substack es gratis y sin límite de suscriptores: solo pagas el 10% de cada suscripción de pago más Stripe. Cuándo sale caro y alternativas."],
+    synthesia: ["Synthesia: qué es, plan gratis y precio desde $19/mes", "Synthesia hace vídeos con un presentador de IA a partir de un guion, en más de 140 idiomas. Qué trae el plan gratis (10 min/mes), precios y para quién es."],
+    manychat: ["Manychat: precios 2026, plan gratis y qué cambió", "Manychat responde comentarios y DMs de Instagram por ti. Plan gratis de 25 contactos, Essential $17/mes, Pro $39/mes y el cambio de marzo de 2026."],
+    "surfer-seo": ["Surfer SEO: qué es, para qué sirve y precios", "Qué hace Surfer SEO para que Google y las IA citen tu web, y sus precios: sin plan gratis, Discovery $49/mes y prueba de 7 días."],
+    wave: ["Wave Financial: contabilidad gratis, precios y límites", "Wave da facturas y contabilidad gratis de verdad; el Pro cuesta $19/mes. Comisiones por cobro con tarjeta, qué no trae el gratis y solo EE. UU. y Canadá."],
+    "housecall-pro": ["Housecall Pro: qué es, precios y comparación con Jobber", "Housecall Pro junta presupuestos, rutas, cobros y reseñas para oficios a domicilio, en español. Precios desde $59/mes y en qué se diferencia de Jobber."],
+    homebase: ["Homebase: horarios y fichajes gratis para tu negocio", "Homebase hace turnos, fichajes y mensajes del equipo gratis para un local con hasta 10 empleados. Precio por local desde $30/mes y para quién es."],
+    pandadoc: ["PandaDoc: qué es, plan gratis y precios por usuario", "PandaDoc envía presupuestos que el cliente firma y paga desde el móvil. Plan gratis de 5 documentos al mes, Starter desde $19 por usuario y alternativas."],
   },
   en: {
     buffer: ['Buffer scheduling tool: free plan, pricing and limits', 'Buffer schedules your social posts so you don\'t have to publish by hand. What the free plan covers for one business, paid pricing and alternatives.'],
@@ -61,6 +69,12 @@ const SEO = {
     shortwave: ['Shortwave email: pricing, AI features and who it is for', 'Shortwave is an AI email client for people whose inbox is their office. What its AI does, what it costs ($30/month tier) and who should skip it.'],
     honeybook: ['HoneyBook pricing: what it costs and who it is for', 'HoneyBook brings quotes, contracts, invoices and payments together for service businesses from $29/month. Who it suits, limits and alternatives.'],
     slack: ['Slack for small business: pricing, free plan and limits', 'What Slack costs in 2026, when the free plan is enough for a 3 to 10 person team, and what you get with Pro. Limits and alternatives.'],
+    substack: ["Substack pricing: the 10% fee explained", "Publishing on Substack is free with no subscriber limit: you pay 10% of each paid subscription plus Stripe. When it gets expensive and alternatives."],
+    quickbooks: ["QuickBooks Online pricing: free plan limits and plans", "QuickBooks Online has a free plan with 2 invoices a month; Simple Start is $38/month. Which plan a small business needs, AI features and alternatives."],
+    klaviyo: ["Klaviyo pricing: free plan limits for online stores", "Klaviyo is free up to 250 profiles and 500 emails a month with every feature; Email starts at $20/month. Who it suits on Shopify and alternatives."],
+    synthesia: ["Synthesia pricing: free plan and AI video for training", "Synthesia turns a script into a video with an AI presenter in 140+ languages. What the free plan (10 min/month) covers, pricing from $19/month."],
+    runway: ["Runway pricing: credits, plans and what video costs", "Runway generates video from text. Free 125 credits, Standard $12/month annual, Pro $28/month, and how fast Gen-4.5 burns 12 credits a second."],
+    pipedrive: ["Pipedrive for small business: pricing and Nova AI", "Pipedrive puts contacts, deals and follow-ups on one board, with Nova AI. 14-day free trial, Lite from $14/user/month annual, and who it suits."],
   },
 }
 
