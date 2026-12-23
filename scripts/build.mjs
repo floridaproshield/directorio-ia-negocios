@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { HUBS, HUB_COPY } from './hubs.mjs'
 import { COMPARISONS, COMPARE_COPY } from './compare.mjs'
+import { INDEXED, METHOD } from './indexed.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -32,6 +33,21 @@ const clip = (text, max = 155) => {
 
 const toolPath = (lang, slug) => (lang === 'en' ? `/en/tools/${slug}` : `/herramientas/${slug}`)
 const homePath = (lang) => (lang === 'en' ? '/en' : '/')
+
+// The day the prices were last checked, read from the Spanish article
+// ("Verificados el 22 de diciembre de 2026 en ..."). Null when it gives none.
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const checkedOn = (article) => {
+  const text = article.es.sections.flatMap((s) => [s.h, ...s.ps]).join(' ').replace(/<[^>]+>/g, '')
+  const m = text.match(new RegExp(`(?:verificad|revisad|comprobad)[oa]s?(?: hoy)?,? (?:el )?(\\d{1,2}) de (${MONTHS.join('|')}) de (\\d{4})`, 'i'))
+  return m ? `${m[3]}-${pad(MONTHS.indexOf(m[2].toLowerCase()) + 1)}-${pad(m[1])}` : null
+}
+const longDate = (iso, lang) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const FACTS = {
+  es: { by: 'Por', checked: 'Precios comprobados el', title: 'En corto', price: 'Precio', free: 'Plan gratis', yes: 'Sí', no: 'No', cat: 'Tipo', site: 'Web oficial', alt: 'Comparado con las alternativas', tool: 'Herramienta' },
+  en: { by: 'By', checked: 'Prices checked', title: 'At a glance', price: 'Price', free: 'Free plan', yes: 'Yes', no: 'No', cat: 'Type', site: 'Official site', alt: 'Compared with the alternatives', tool: 'Tool' },
+}
 
 
 // Títulos y descripciones a mano para las fichas que ya salen en Google,
@@ -145,6 +161,8 @@ function build(html, data, lastmod) {
     }
   })
   const withPage = tools.filter((t) => t.slug)
+  const indexed = withPage.filter((t) => INDEXED.has(t.slug))
+  for (const slug of INDEXED) if (!withPage.some((t) => t.slug === slug)) console.warn(`indexed.mjs lists ${slug}, which has no page`)
 
   // Same markup the page script draws (index.html, "PORTADA"): three featured
   // tools, then every tool in a compact row, grouped by type of tool.
@@ -354,7 +372,7 @@ function build(html, data, lastmod) {
   const social = (lang, title, description, url) =>
     `<meta property="og:type" content="website">\n<meta property="og:site_name" content="${COPY[lang].site}">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:url" content="${url}">\n<meta property="og:image" content="${SITE}/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">`
 
-  const page = ({ lang, path, esPath, enPath, title, description, ld, body }) => {
+  const page = ({ lang, path, esPath, enPath, title, description, ld, body, noindex }) => {
     const u = UI[lang]
     const url = `${SITE}${path === '/' ? '/' : path}`
     return `<!doctype html>
@@ -368,7 +386,7 @@ ${GSC}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#000000">
-<link rel="canonical" href="${url}">
+${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<link rel="canonical" href="${url}">
 ${alternates(esPath, enPath)}
 ${social(lang, title, description, url)}
 ${fonts}
@@ -427,6 +445,20 @@ ${style}
 .cmp-full{color:var(--fg-2);text-decoration:none}
 .cmp-full:hover{color:var(--accent)}
 .art-related .art-hubs a{display:inline;padding:0}
+.art-by{margin:-8px 0 32px;color:var(--muted);line-height:1.8}
+.art-by a{color:var(--fg-2);text-underline-offset:3px}
+.facts{margin:48px 0 0;max-width:68ch}
+.facts h2{margin:0 0 12px;font-weight:500;font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.025em}
+.facts dl{margin:0;border-top:1px solid var(--line-2)}
+.facts dl div{display:grid;grid-template-columns:minmax(96px,1fr) 3fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.facts table{width:100%;border-collapse:collapse;border-top:1px solid var(--line-2);line-height:1.5}
+.facts th,.facts td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);font-weight:400}
+.facts thead th{color:var(--muted);font-size:12px}
+.facts tbody th{font-weight:500}
+.facts th a{color:var(--fg);text-underline-offset:3px}
+.facts td:last-child,.facts th:last-child{padding-right:0;white-space:nowrap}
 </style>
 ${ld.map(json).join('\n')}
 </head>
@@ -446,7 +478,7 @@ ${ld.map(json).join('\n')}
 <main>
 ${body}
 </main>
-<footer><div class="wrap mono"><span>${esc(u.foot1)}</span><span>${esc(u.foot2)}</span>${lang === 'en' ? '<a href="https://estimateshield.sunrisewebs.com/free-estimate-template/">Free estimate template for contractors</a>' : '<a href="https://estimateshield.sunrisewebs.com/es/plantilla-estimado-gratis/">Plantilla de estimado gratis para contratistas</a>'}</div></footer>
+<footer><div class="wrap mono"><span>${esc(u.foot1)}</span><span>${esc(u.foot2)}</span><a href="${METHOD.path[lang]}">${METHOD.link[lang]}</a>${lang === 'en' ? '<a href="https://estimateshield.sunrisewebs.com/free-estimate-template/">Free estimate template for contractors</a>' : '<a href="https://estimateshield.sunrisewebs.com/es/plantilla-estimado-gratis/">Plantilla de estimado gratis para contratistas</a>'}</div></footer>
 </body>
 </html>
 `
@@ -462,9 +494,12 @@ ${body}
     return [...list.slice(i + 1), ...list.slice(0, i)]
   }
   const relatedTo = (tool) => {
-    const same = after(withPage.filter((t) => t.cat === tool.cat), tool).slice(0, 3)
-    const picked = [...same]
-    for (const t of after(withPage, tool)) {
+    const same = after(withPage.filter((t) => t.cat === tool.cat), tool)
+    // Pages Google can index come first, so their links count.
+    const picked = [...same.filter((t) => INDEXED.has(t.slug)), ...same.filter((t) => !INDEXED.has(t.slug))].slice(0, 3)
+    const others = tool.index % Math.max(indexed.length, 1)
+    for (const t of [...indexed.slice(others), ...indexed.slice(0, others)]) {
+      if (t === tool) continue
       if (picked.length >= 4) break
       if (!picked.includes(t)) picked.push(t)
     }
@@ -477,6 +512,16 @@ ${body}
     const custom = SEO[lang][tool.slug]
     const title = custom ? `${custom[0]} | ${COPY[lang].site}` : COPY[lang].title(tool.name)
     const description = custom ? custom[1] : clip(a.verdict)
+    const f = FACTS[lang]
+    const checked = checkedOn(tool.article)
+    const yesNo = (t) => (FREE[t.index] ? f.yes : f.no)
+    const byline = `<p class="mono art-by">${f.by} <a href="https://sunrisewebs.com">Sunrise Digital</a>${checked ? ` · ${f.checked} <time datetime="${checked}">${longDate(checked, lang)}</time>` : ''} · <a href="${METHOD.path[lang]}">${METHOD.link[lang]}</a></p>`
+    const facts = `<section class="facts"><h2>${f.title}</h2><dl><div><dt>${f.price}</dt><dd>${esc(tool.text[lang].price)}</dd></div><div><dt>${f.free}</dt><dd>${yesNo(tool)}</dd></div><div><dt>${f.cat}</dt><dd>${esc(tool.text[lang].cat)}</dd></div></dl></section>`
+    const rivals = tools.filter((t) => t !== tool && t.cat === tool.cat)
+    const alts = [...rivals.filter((t) => INDEXED.has(t.slug)), ...rivals.filter((t) => !INDEXED.has(t.slug))].slice(0, 4)
+    const altTable = alts.length
+      ? `<section class="facts"><h2>${f.alt}</h2><table><thead><tr><th scope="col">${f.tool}</th><th scope="col">${f.price}</th><th scope="col">${f.free}</th></tr></thead><tbody>${[tool, ...alts].map((t) => `<tr><th scope="row">${t === tool ? esc(t.name) : nameLink(t, lang, esc(t.name)).replace(' class="e-title-link"', '')}</th><td>${esc(t.text[lang].price)}</td><td>${yesNo(t)}</td></tr>`).join('')}</tbody></table></section>`
+      : ''
     const isMuse = tool.slug === 'muse'
     const foot = isMuse
       ? `<div class="art-foot"><div><div class="code-label mono">${esc(a.codeLabel)}</div><div class="art-code">QY02JG</div></div><a class="btn btn-primary" href="https://muse.ai/join" target="_blank" rel="noopener">${esc(a.visit)} Muse ${arrow}</a></div>`
@@ -499,6 +544,7 @@ ${body}
       enPath: toolPath('en', tool.slug),
       title,
       description,
+      noindex: !INDEXED.has(tool.slug),
       ld: [
         {
           '@context': 'https://schema.org',
@@ -508,7 +554,10 @@ ${body}
           inLanguage: lang,
           mainEntityOfPage: `${SITE}${path}`,
           about: { '@type': 'SoftwareApplication', name: tool.name, url: tool.url, applicationCategory: tool.text[lang].cat },
+          author: { '@type': 'Organization', name: 'Sunrise Digital', url: 'https://sunrisewebs.com' },
           publisher: { '@type': 'Organization', name: 'Sunrise Digital', url: 'https://sunrisewebs.com' },
+          image: `${SITE}/og.png`,
+          ...(checked ? { dateModified: checked } : {}),
         },
         {
           '@context': 'https://schema.org',
@@ -523,8 +572,11 @@ ${body}
 <a class="art-back" href="${homePath(lang)}">${esc(a.back)}</a>
 <p class="mono art-kick">${a.kick}</p>
 <h1 class="art-title">${esc(tool.name)}</h1>
+${byline}
 <p class="art-verdict"><span class="vlabel">${esc(a.vlabel)}</span>${esc(a.verdict)}</p>
+${facts}
 <div class="art-body">${a.sections.map((s) => `<h2>${s.h}</h2>${s.ps.map((p) => `<p>${p}</p>`).join('')}`).join('')}</div>
+${altTable}
 ${foot}
 <nav class="art-related" aria-label="${COPY[lang].related}"><h2>${COPY[lang].related}</h2><ul>${related}</ul>${inDir}${inCmp}</nav>
 </article>`,
@@ -535,14 +587,30 @@ ${foot}
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: UI[lang].title,
-    numberOfItems: withPage.length,
-    itemListElement: withPage.map((t, i) => ({
+    numberOfItems: indexed.length,
+    itemListElement: indexed.map((t, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       name: t.name,
       url: `${SITE}${toolPath(lang, t.slug)}`,
     })),
   })
+
+  const methodPage = (lang) =>
+    page({
+      lang,
+      path: METHOD.path[lang],
+      esPath: METHOD.path.es,
+      enPath: METHOD.path.en,
+      title: METHOD.title[lang],
+      description: METHOD.description[lang],
+      ld: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: METHOD.title[lang], description: METHOD.description[lang], inLanguage: lang, url: `${SITE}${METHOD.path[lang]}` }],
+      body: `<article class="hub wrap">
+<a class="art-back" href="${homePath(lang)}">← ${esc(HUB_COPY[lang].crumbHome)}</a>
+<h1 class="art-title hub-title">${METHOD.h1[lang]}</h1>
+<div class="art-body hub-intro">${METHOD.sections[lang].map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((p) => `<p>${p}</p>`).join('')}`).join('')}</div>
+</article>`,
+    })
 
   const englishHome = page({
     lang: 'en',
@@ -588,7 +656,14 @@ ${foot}
   // The edition date in the top bar is typed by hand; use the last review date.
   const [y, m, d] = lastmod.split('-')
   home = home.replace(/(<span class="mono ed">)[^<]*(<\/span>)/, `$1Ed. ${d}·${m}·${y.slice(2)}$2`)
-  home = replaceOnce(home, '<span id="foot-2">', '<a href="/en" hreflang="en">English</a>\n    <span id="foot-2">')
+  home = replaceOnce(home, '<span id="foot-2">', `<a href="/en" hreflang="en">English</a>\n    <a href="${METHOD.path.es}">${METHOD.link.es}</a>\n    <span id="foot-2">`)
+  // Every article has its own page, so the home page only keeps the one its
+  // script draws first. This takes about 850 KB off the page.
+  const code = home.slice(home.lastIndexOf('<script>'))
+  const from = code.indexOf('const ARTICLES = {')
+  const to = code.indexOf('const articleEl =')
+  if (from < 0 || to < from) throw new Error('ARTICLES moved')
+  home = home.slice(0, home.lastIndexOf('<script>')) + code.slice(0, from) + 'const ARTICLES = {muse: ART_MUSE};\n' + code.slice(to)
   // The numbers in index.html are typed by hand and go stale between reviews;
   // the plain HTML (what search engines and the first paint see) uses the data.
   // These are soft replacements: if the markup changes, the page still ships.
@@ -610,6 +685,8 @@ ${foot}
   const files = new Map([
     ['index.html', home],
     ['en.html', englishHome],
+    [`${METHOD.path.es.slice(1)}.html`, methodPage('es')],
+    [`${METHOD.path.en.slice(1)}.html`, methodPage('en')],
   ])
   for (const h of hubList) {
     files.set(`${hubPath(h.kind, h.x, 'es').slice(1)}.html`, hubPage(h, 'es'))
@@ -630,18 +707,19 @@ ${foot}
     ['/', '/en'],
     ...hubList.map((h) => [hubPath(h.kind, h.x, 'es'), hubPath(h.kind, h.x, 'en')]),
     ...cmpList.map((c) => [cmpPath(c, 'es'), cmpPath(c, 'en')]),
-    ...withPage.map((t) => [toolPath('es', t.slug), toolPath('en', t.slug)]),
+    [METHOD.path.es, METHOD.path.en],
+    ...indexed.map((t) => [toolPath('es', t.slug), toolPath('en', t.slug), checkedOn(t.article)]),
   ]
   const links = (es, en) =>
     [['es', es], ['en', en], ['x-default', es]]
       .map(([code, loc]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${loc}"/>`)
       .join('')
-  const url = (loc, es, en) =>
-    `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>${links(es, en)}\n  </url>`
+  const url = (loc, es, en, date) =>
+    `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${date || lastmod}</lastmod>${links(es, en)}\n  </url>`
   files.set(
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pairs
-      .flatMap(([es, en]) => [url(es, es, en), url(en, es, en)])
+      .flatMap(([es, en, date]) => [url(es, es, en, date), url(en, es, en, date)])
       .join('\n')}\n</urlset>\n`,
   )
   return files
